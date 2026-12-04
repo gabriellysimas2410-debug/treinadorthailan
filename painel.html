@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel — Treinador Thailan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--panel:#141516;--line:#2a2c2d;--graf:#3C3F40;--silver:#BFC3C7;--muted:#9a9ea2;--ink:#fff;--warn:#f0a35e;--ok:#25D366}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.1}
+.hide{display:none!important}
+.btn{min-height:46px;padding:0 18px;border:0;background:#fff;color:#000;font-family:Montserrat;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--silver)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--graf)}
+.btn.ghost:hover{background:#1b1c1d}
+.btn.wa{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+input,select,textarea{background:#000;border:1px solid var(--graf);padding:12px;font-size:16px;color:#fff;min-height:46px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--silver);outline-offset:1px}
+.msg{font-size:14px;min-height:20px;color:var(--warn)}
+.msg.ok{color:#9be3b0}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);padding:32px;display:flex;flex-direction:column;gap:16px}
+.brand{font-family:Montserrat;font-weight:900;font-size:34px;color:var(--silver);line-height:1}
+.brand small{display:block;font-size:11px;letter-spacing:.22em;color:var(--muted);margin-top:6px;font-weight:700}
+.link{background:none;border:0;color:var(--silver);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:14px;align-self:flex-start;padding:6px 0}
+/* app */
+#app{display:flex;flex-wrap:wrap;min-height:100vh}
+aside{flex:1 1 220px;max-width:100%;background:#101112;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+nav.tabs{display:flex;flex-direction:column;gap:4px}
+.tab{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 12px;border:0;background:transparent;color:var(--silver);font-weight:600;text-align:left;cursor:pointer}
+.tab[aria-current=true]{background:#fff;color:#000}
+.tab b{font-size:12px;padding:2px 8px;background:var(--graf);color:#fff}
+.tab[aria-current=true] b{background:#000}
+.who{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+main{flex:999 1 560px;padding:28px clamp(16px,3vw,40px) 60px;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.kicker{font-family:Montserrat;font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:4px}
+.kpi span{font-size:13px;color:var(--silver)}
+.kpi strong{font-family:Montserrat;font-weight:900;font-size:36px;line-height:1}
+.box{background:var(--panel);border:1px solid var(--line);padding:20px}
+.box h2{font-size:16px;margin-bottom:4px}
+.box p.sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.row{width:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);color:#fff;padding:13px 4px;cursor:pointer;min-height:56px}
+.row:hover{background:#1a1b1c}
+.row .n{font-weight:600}
+.row .s{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;white-space:nowrap;border:1px solid var(--graf);color:var(--silver)}
+.pill.montar_treino{border-color:var(--warn);color:#f3c79b;background:#1d1712}
+.pill.treino_entregue{background:var(--silver);border-color:var(--silver);color:#000}
+.pill.em_acompanhamento{background:#fff;border-color:#fff;color:#000}
+.pill.encerrado{opacity:.5}
+.alert{color:var(--warn);font-size:12px;font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--graf);background:transparent;color:var(--silver);cursor:pointer;font-size:13px;font-weight:600}
+.chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.filters input{flex:1 1 200px;min-height:40px;padding:8px 12px}
+.empty{padding:16px 4px;color:var(--muted);border-top:1px solid var(--line)}
+/* gaveta */
+#drawer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;justify-content:flex-end}
+#drawer .sheet{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--panel);border-left:1px solid var(--silver);padding:24px;display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.fields div{display:flex;flex-direction:column;gap:2px}
+.fields span{font-size:12px;color:var(--muted)}
+.note{border-left:3px solid var(--warn);background:#1d1712;color:#f3c79b;padding:12px 14px;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.x{width:46px;height:46px;border:1px solid var(--graf);background:transparent;color:#fff;cursor:pointer;font-size:18px;flex:none}
+hr{border:0;border-top:1px solid var(--line)}
+.days{flex:none;width:54px;height:54px;display:grid;place-items:center;font-family:Montserrat;font-weight:900;background:var(--graf)}
+.days.late{background:var(--warn);color:#000}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide">
+  <form class="card" id="loginForm">
+    <div class="brand">TT<small>PAINEL · TREINADOR THAILAN</small></div>
+    <h1 id="loginTitle" style="font-size:22px">Entrar</h1>
+    <label>E-mail<input type="email" id="email" autocomplete="email" required></label>
+    <label>Senha<input type="password" id="senha" autocomplete="current-password" minlength="8" required></label>
+    <p class="msg" id="loginMsg" role="status"></p>
+    <button class="btn" id="loginBtn" type="submit">Entrar</button>
+    <button class="link" type="button" id="toggleMode">Primeiro acesso? Criar minha senha</button>
+    <button class="link" type="button" id="forgot">Esqueci a senha</button>
+  </form>
+</section>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="brand" style="margin-bottom:18px">TT<small>TREINADOR THAILAN</small></div>
+    <nav class="tabs" aria-label="Seções">
+      <button class="tab" data-tab="geral" aria-current="true">Visão geral</button>
+      <button class="tab" data-tab="alunos">Alunos <b id="badgeAlunos">0</b></button>
+      <button class="tab" data-tab="renov">Renovações <b id="badgeRenov">0</b></button>
+    </nav>
+    <div class="who"><span id="whoName"></span><button class="link" id="logout">Sair</button></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div><span class="kicker">CONSULTORIA ONLINE</span><h1 id="title" style="font-size:30px;margin-top:4px">Visão geral</h1></div>
+      <button class="btn ghost" id="newBtn">+ Novo aluno</button>
+    </div>
+
+    <section id="tab-geral">
+      <div class="kpis">
+        <div class="kpi"><span>Alunos ativos</span><strong id="kAtivos">—</strong><small class="s" style="color:var(--muted)">em acompanhamento ou com treino entregue</small></div>
+        <div class="kpi"><span>Aguardando anamnese</span><strong id="kAnam">—</strong><small style="color:var(--muted)">compraram e ainda não responderam</small></div>
+        <div class="kpi"><span>Treinos para montar</span><strong id="kMontar">—</strong><small style="color:var(--muted)">prazo de 3 dias úteis</small></div>
+        <div class="kpi"><span>Vencem em 7 dias</span><strong id="kVence">—</strong><small style="color:var(--muted)">hora de oferecer a renovação</small></div>
+      </div>
+      <div class="box" style="margin-top:16px">
+        <h2>Próximas ações</h2>
+        <p class="sub">Montada a partir do status de cada aluno. Toque para abrir.</p>
+        <div id="tasks"></div>
+      </div>
+    </section>
+
+    <section id="tab-alunos" class="hide">
+      <div class="filters" id="filters">
+        <button class="chip" data-f="ativos" aria-pressed="true">Ativos</button>
+        <button class="chip" data-f="aguardando_anamnese" aria-pressed="false">Aguardando anamnese</button>
+        <button class="chip" data-f="montar_treino" aria-pressed="false">Montar treino</button>
+        <button class="chip" data-f="encerrado" aria-pressed="false">Encerrados</button>
+        <button class="chip" data-f="todos" aria-pressed="false">Todos</button>
+        <input type="search" id="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar aluno">
+      </div>
+      <div class="box" style="margin-top:12px;padding:6px 20px"><div id="list"></div></div>
+    </section>
+
+    <section id="tab-renov" class="hide">
+      <div class="box">
+        <p class="sub">Alunos com o plano vencendo nos próximos 14 dias ou já vencido. O botão abre o WhatsApp com a mensagem de renovação pronta.</p>
+        <div id="renovList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="hide" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB = supabase.createClient('https://cxvwoniufsxqmyvgmviv.supabase.co', 'sb_publishable_FucUV-EsnHmu-NOQMP03CA_BJ_Zpb-0');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = { aguardando_anamnese: 'Aguardando anamnese', montar_treino: 'Montar treino', treino_entregue: 'Treino entregue', em_acompanhamento: 'Em acompanhamento', encerrado: 'Encerrado' };
+const PLANOS = { mensal: 'Mensal (4 semanas)', trimestral: 'Trimestral (12 semanas)', semestral: 'Semestral (24 semanas)' };
+const VALORES = { mensal: 200, trimestral: 540, semestral: 960 };
+let alunos = [], anam = {}, filtro = 'ativos', busca = '';
+
+const hoje = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const parseDate = s => { if (!s) return null; const [y,m,d] = s.slice(0,10).split('-').map(Number); return new Date(y, m-1, d); };
+const fmt = s => { const d = parseDate(s); return d ? d.toLocaleDateString('pt-BR') : '—'; };
+const diasAte = s => { const d = parseDate(s); return d ? Math.round((d - hoje()) / 864e5) : null; };
+const wa = (num, txt) => 'https://wa.me/55' + String(num || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '') + '?text=' + encodeURIComponent(txt);
+const primeiro = n => String(n || '').trim().split(' ')[0];
+
+// ---------- login ----------
+let modo = 'entrar';
+$('toggleMode').onclick = () => {
+  modo = modo === 'entrar' ? 'criar' : 'entrar';
+  $('loginTitle').textContent = modo === 'entrar' ? 'Entrar' : 'Criar minha senha';
+  $('loginBtn').textContent = modo === 'entrar' ? 'Entrar' : 'Criar senha e entrar';
+  $('toggleMode').textContent = modo === 'entrar' ? 'Primeiro acesso? Criar minha senha' : 'Já tenho senha';
+  $('senha').autocomplete = modo === 'entrar' ? 'current-password' : 'new-password';
+  $('loginMsg').textContent = modo === 'criar' ? 'Use o e-mail autorizado e escolha uma senha com pelo menos 8 caracteres.' : '';
+  $('loginMsg').className = 'msg ok';
+};
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('email').value.trim().toLowerCase(), senha = $('senha').value;
+  $('loginBtn').disabled = true; $('loginMsg').className = 'msg'; $('loginMsg').textContent = '';
+  try {
+    if (modo === 'criar') {
+      const { error } = await SB.auth.signUp({ email, password: senha });
+      if (error) throw error;
+    }
+    const { error } = await SB.auth.signInWithPassword({ email, password: senha });
+    if (error) throw error;
+    await start();
+  } catch (err) {
+    const m = String(err.message || err);
+    $('loginMsg').textContent = /Invalid login/i.test(m) ? 'E-mail ou senha incorretos.' : /already registered/i.test(m) ? 'Esse e-mail já tem senha. Toque em "Já tenho senha" para entrar.' : /Database error|não tem acesso/i.test(m) ? 'Este e-mail não tem acesso ao painel.' : m;
+  } finally { $('loginBtn').disabled = false; }
+};
+$('forgot').onclick = async () => {
+  const email = $('email').value.trim().toLowerCase();
+  if (!email) { $('loginMsg').className = 'msg'; $('loginMsg').textContent = 'Digite o seu e-mail acima primeiro.'; return; }
+  const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/painel' });
+  $('loginMsg').className = error ? 'msg' : 'msg ok';
+  $('loginMsg').textContent = error ? error.message : 'Enviamos um link para redefinir a senha no seu e-mail.';
+};
+SB.auth.onAuthStateChange(async (ev) => {
+  if (ev === 'PASSWORD_RECOVERY') {
+    const nova = prompt('Digite a nova senha (mínimo 8 caracteres):');
+    if (nova && nova.length >= 8) { const { error } = await SB.auth.updateUser({ password: nova }); alert(error ? error.message : 'Senha atualizada.'); }
+  }
+});
+$('logout').onclick = async () => { await SB.auth.signOut(); location.reload(); };
+
+// ---------- dados ----------
+async function carregar() {
+  const [a, n] = await Promise.all([
+    SB.from('alunos').select('*').order('criado_em', { ascending: false }),
+    SB.from('anamneses').select('*').order('criado_em', { ascending: false })
+  ]);
+  if (a.error) throw a.error;
+  alunos = a.data || []; anam = {};
+  (n.data || []).forEach(r => { if (r.aluno_id && !anam[r.aluno_id]) anam[r.aluno_id] = r; });
+  render();
+}
+
+function pill(s) { return '<span class="pill ' + esc(s) + '">' + esc(STATUS[s] || s) + '</span>'; }
+function alerta(a) { return anam[a.id] && anam[a.id].alerta_saude ? ' <span class="alert">· saúde</span>' : ''; }
+const ativos = () => alunos.filter(a => a.status !== 'encerrado');
+const paraRenovar = () => ativos().filter(a => { const d = diasAte(a.vence_em); return d !== null && d <= 14; }).sort((x, y) => diasAte(x.vence_em) - diasAte(y.vence_em));
+
+function render() {
+  const cnt = s => alunos.filter(a => a.status === s).length;
+  $('kAtivos').textContent = cnt('treino_entregue') + cnt('em_acompanhamento');
+  $('kAnam').textContent = cnt('aguardando_anamnese');
+  $('kMontar').textContent = cnt('montar_treino');
+  $('kVence').textContent = ativos().filter(a => { const d = diasAte(a.vence_em); return d !== null && d >= 0 && d <= 7; }).length;
+  $('badgeAlunos').textContent = cnt('aguardando_anamnese') + cnt('montar_treino');
+  $('badgeRenov').textContent = paraRenovar().length;
+
+  const tasks = [];
+  alunos.filter(a => a.status === 'montar_treino').forEach(a => tasks.push([a, 'Montar o treino de ' + primeiro(a.nome) + ' e cadastrar no Avaliação PRO', 'Anamnese recebida em ' + fmt(anam[a.id]?.criado_em) + (anam[a.id]?.alerta_saude ? ' · atenção à saúde' : '')]));
+  alunos.filter(a => a.status === 'aguardando_anamnese').forEach(a => tasks.push([a, 'Lembrar ' + primeiro(a.nome) + ' de responder a anamnese', 'Comprou em ' + fmt(a.comprado_em)]));
+  paraRenovar().slice(0, 5).forEach(a => { const d = diasAte(a.vence_em); tasks.push([a, 'Oferecer renovação para ' + primeiro(a.nome), d < 0 ? 'Venceu há ' + (-d) + ' dia(s)' : 'Vence em ' + d + ' dia(s)']); });
+  $('tasks').innerHTML = tasks.length ? tasks.map(([a, t, s], i) => '<button class="row" data-open="' + esc(a.id) + '"><span><span class="n">' + esc(t) + '</span><br><span class="s">' + esc(s) + '</span></span><span class="s">Abrir →</span></button>').join('') : '<p class="empty">Tudo em dia. Nenhuma ação pendente.</p>';
+
+  let lst = alunos;
+  if (filtro === 'ativos') lst = ativos();
+  else if (filtro !== 'todos') lst = alunos.filter(a => a.status === filtro);
+  if (busca) lst = lst.filter(a => (a.nome + ' ' + a.email).toLowerCase().includes(busca));
+  $('list').innerHTML = lst.length ? lst.map(a => '<button class="row" data-open="' + esc(a.id) + '"><span style="flex:1 1 220px"><span class="n">' + esc(a.nome) + '</span>' + alerta(a) + '<br><span class="s">' + esc(PLANOS[a.plano] || 'Plano não informado') + ' · ' + (a.vence_em ? 'vence ' + fmt(a.vence_em) : 'sem vencimento') + '</span></span>' + pill(a.status) + '</button>').join('') : '<p class="empty">Nenhum aluno aqui ainda. Quando alguém responder a anamnese, aparece sozinho.</p>';
+
+  const rv = paraRenovar();
+  $('renovList').innerHTML = rv.length ? rv.map(a => { const d = diasAte(a.vence_em); return '<div class="row" style="cursor:default"><span style="display:flex;gap:14px;align-items:center"><span class="days' + (d <= 3 ? ' late' : '') + '">' + (d < 0 ? 'venc.' : d + 'd') + '</span><span><span class="n">' + esc(a.nome) + '</span><br><span class="s">' + esc(PLANOS[a.plano] || '') + ' · vence ' + fmt(a.vence_em) + '</span></span></span><a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(a.whatsapp, 'Oi, ' + primeiro(a.nome) + '! Tudo bem? Seu plano da consultoria vence em ' + fmt(a.vence_em) + '. Bora renovar para continuar evoluindo? Posso te mandar as opções de plano.')) + '">Lembrete no WhatsApp</a></div>'; }).join('') : '<p class="empty">Ninguém vencendo nos próximos 14 dias.</p>';
+}
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) abrir(b.dataset.open); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-current', x === t ? 'true' : 'false'));
+  ['geral', 'alunos', 'renov'].forEach(k => $('tab-' + k).classList.toggle('hide', k !== t.dataset.tab));
+  $('title').textContent = t.textContent.replace(/\d+$/, '').trim();
+});
+document.querySelectorAll('#filters .chip').forEach(c => c.onclick = () => { filtro = c.dataset.f; document.querySelectorAll('#filters .chip').forEach(x => x.setAttribute('aria-pressed', x === c ? 'true' : 'false')); render(); });
+$('search').oninput = e => { busca = e.target.value.trim().toLowerCase(); render(); };
+
+// ---------- ficha do aluno ----------
+const drawer = $('drawer');
+const fechar = () => drawer.classList.add('hide');
+drawer.addEventListener('click', e => { if (e.target === drawer) fechar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+function abrir(id) {
+  const a = id ? alunos.find(x => x.id === id) : { nome: '', email: '', whatsapp: '', plano: 'mensal', status: 'aguardando_anamnese', comprado_em: new Date().toISOString(), observacoes: '' };
+  if (!a) return;
+  const r = id ? anam[id] : null;
+  const opts = (obj, cur) => Object.entries(obj).map(([k, v]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  const campos = r ? [['Idade', r.idade], ['Sexo', r.sexo], ['Peso', r.peso ? r.peso + ' kg' : ''], ['Altura', r.altura ? r.altura + ' cm' : ''], ['Objetivo', r.objetivo], ['Experiência', r.experiencia], ['Onde treina', r.local], ['Dias por semana', r.dias_semana], ['Tempo por treino', r.tempo_treino], ['Saúde', r.saude_parq]] : [];
+  $('sheet').innerHTML =
+    '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><span class="kicker">' + (id ? 'FICHA DO ALUNO' : 'NOVO ALUNO') + '</span><h2 id="dTitle" style="font-size:22px;margin-top:4px">' + esc(a.nome || 'Cadastrar aluno') + '</h2></div><button class="x" id="dClose" aria-label="Fechar">✕</button></div>' +
+    (r && r.alerta_saude ? '<p class="note">Atenção na saúde: ' + esc(r.saude_parq) + '. Avalie pedir liberação médica.</p>' : '') +
+    '<form id="fAluno" style="display:flex;flex-direction:column;gap:12px">' +
+    '<label>Nome<input name="nome" required value="' + esc(a.nome) + '"></label>' +
+    '<div class="grid2"><label>E-mail (acesso ao app)<input name="email" type="email" required value="' + esc(a.email) + '"></label><label>WhatsApp<input name="whatsapp" inputmode="tel" value="' + esc(a.whatsapp) + '"></label></div>' +
+    '<div class="grid2"><label>Plano<select name="plano">' + opts(PLANOS, a.plano) + '</select></label><label>Data da compra<input name="comprado_em" type="date" value="' + esc((a.comprado_em || '').slice(0, 10)) + '"></label></div>' +
+    '<div class="grid2"><label>Status<select name="status">' + opts(STATUS, a.status) + '</select></label><label>Vencimento<input disabled value="' + esc(fmt(a.vence_em)) + '"></label></div>' +
+    '<label>Observações<textarea name="observacoes">' + esc(a.observacoes) + '</textarea></label>' +
+    '<p class="msg" id="fMsg" role="status"></p>' +
+    '<div class="actions"><button class="btn" type="submit">Salvar</button>' + (a.whatsapp ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(a.whatsapp, 'Oi, ' + primeiro(a.nome) + '! Aqui é o Thailan.')) + '">WhatsApp</a>' : '') + '</div></form>' +
+    (r ? '<hr><h3 style="font-size:15px">Anamnese · ' + esc(fmt(r.criado_em)) + '</h3><div class="fields">' + campos.map(([k, v]) => '<div><span>' + k + '</span>' + esc(v || '—') + '</div>').join('') + '</div>' +
+      [['Lesões ou dores', r.lesoes], ['Medicamentos ou condições', r.medicamentos], ['Preferências', r.preferencias], ['Observações do aluno', r.observacoes]].map(([k, v]) => '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--muted)">' + k + '</span>' + esc(v || '—') + '</div>').join('')
+      : (id ? '<hr><p class="s" style="color:var(--muted)">A anamnese ainda não foi respondida.</p>' : ''));
+  drawer.classList.remove('hide');
+  $('dClose').onclick = fechar;
+  $('fAluno').onsubmit = async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const row = { nome: f.nome.trim(), email: f.email.trim().toLowerCase(), whatsapp: f.whatsapp.trim() || null, plano: f.plano, status: f.status, observacoes: f.observacoes || null, comprado_em: f.comprado_em ? f.comprado_em + 'T12:00:00-03:00' : null };
+    if (!id) { row.valor = VALORES[f.plano]; row.origem = 'manual'; }
+    if (id && (row.plano !== a.plano || (a.comprado_em || '').slice(0, 10) !== f.comprado_em)) row.vence_em = null;
+    const q = id ? SB.from('alunos').update(row).eq('id', id) : SB.from('alunos').insert(row);
+    const { error } = await q;
+    $('fMsg').className = error ? 'msg' : 'msg ok';
+    $('fMsg').textContent = error ? 'Não foi possível salvar: ' + error.message : 'Salvo.';
+    if (!error) { await carregar(); setTimeout(fechar, 500); }
+  };
+}
+$('newBtn').onclick = () => abrir(null);
+
+// ---------- início ----------
+async function start() {
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) { $('login').classList.remove('hide'); $('app').classList.add('hide'); return; }
+  const { data: ok } = await SB.rpc('is_admin');
+  if (!ok) { await SB.auth.signOut(); $('login').classList.remove('hide'); $('loginMsg').textContent = 'Este e-mail não tem acesso ao painel.'; return; }
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  $('whoName').textContent = session.user.email;
+  try { await carregar(); } catch (err) { alert('Erro ao carregar: ' + err.message); }
+}
+start();
+}
+</script>
+</body>
+</html>
