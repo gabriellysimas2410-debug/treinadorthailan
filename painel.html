@@ -30,6 +30,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--silver);outline-
 #login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);padding:32px;display:flex;flex-direction:column;gap:16px}
 .brand{font-family:Montserrat;font-weight:900;font-size:34px;color:var(--silver);line-height:1}
+.brand img{display:block;height:auto}.logo-login{width:220px;margin:0 auto 4px}.logo-side{width:150px}#login .brand{text-align:center}
 .brand small{display:block;font-size:11px;letter-spacing:.22em;color:var(--muted);margin-top:6px;font-weight:700}
 .link{background:none;border:0;color:var(--silver);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:14px;align-self:flex-start;padding:6px 0}
 /* app */
@@ -86,7 +87,7 @@ hr{border:0;border-top:1px solid var(--line)}
 
 <section id="login" class="hide">
   <form class="card" id="loginForm">
-    <div class="brand">TT<small>PAINEL · TREINADOR THAILAN</small></div>
+    <div class="brand"><img src="/img/logo-tt.png" alt="Treinador Thailan" class="logo-login"><small>PAINEL DE ALUNOS</small></div>
     <h1 id="loginTitle" style="font-size:22px">Entrar</h1>
     <label>E-mail<input type="email" id="email" autocomplete="email" required></label>
     <label>Senha<input type="password" id="senha" autocomplete="current-password" minlength="8" required></label>
@@ -99,7 +100,7 @@ hr{border:0;border-top:1px solid var(--line)}
 
 <div id="app" class="hide">
   <aside>
-    <div class="brand" style="margin-bottom:18px">TT<small>TREINADOR THAILAN</small></div>
+    <div class="brand" style="margin-bottom:18px"><img src="/img/logo-tt.png" alt="Treinador Thailan" class="logo-side"></div>
     <nav class="tabs" aria-label="Seções">
       <button class="tab" data-tab="geral" aria-current="true">Visão geral</button>
       <button class="tab" data-tab="alunos">Alunos <b id="badgeAlunos">0</b></button>
