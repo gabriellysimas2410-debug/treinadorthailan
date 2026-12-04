@@ -71,6 +71,7 @@ input::placeholder,textarea::placeholder{color:#55585a}
 .fallback{margin-top:18px;font-size:14px;color:var(--silver)}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){.slide{transition:opacity .2s}.slide,.slide.left{transform:none}}
+.err a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -100,10 +101,9 @@ var PARQ = [
   'Está grávida ou teve bebê nos últimos 6 meses'
 ];
 var steps = [
-  {type:'intro'},
+  {type:'gate'},
   {name:'nome', type:'text', eyebrow:'Sobre você', title:'Qual é o seu nome completo?', ph:'Digite seu nome', req:true},
-  {name:'email', type:'email', eyebrow:'Acesso ao app', title:'Qual e-mail vai usar no aplicativo?', hint:'É por esse e-mail que você vai receber o acesso ao seu treino. Confira se está certinho.', ph:'seuemail@exemplo.com', req:true},
-  {name:'whatsapp', type:'tel', eyebrow:'Contato semanal', title:'Qual é o seu WhatsApp?', hint:'É por aqui que o Thailan fala com você toda semana.', ph:'(11) 90000-0000', req:true},
+  {name:'whatsapp', type:'tel', eyebrow:'Contato semanal', title:'Qual é o seu WhatsApp?', hint:'É por aqui que eu falo com você toda semana.', ph:'(11) 90000-0000', req:true},
   {name:'idade', type:'number', eyebrow:'Sobre você', title:'Quantos anos você tem?', ph:'Ex.: 32', req:true},
   {name:'sexo', type:'choice', eyebrow:'Sobre você', title:'Com qual sexo você se identifica?', opts:['Feminino','Masculino','Prefiro não informar']},
   {type:'pair', names:['peso','altura'], labels:['Peso (kg)','Altura (cm)'], phs:['Ex.: 68','Ex.: 165'], eyebrow:'Medidas', title:'Qual é o seu peso e altura atuais?', hint:'Se não souber exatamente, coloque um valor aproximado.', req:true},
@@ -115,8 +115,8 @@ var steps = [
   {name:'saude_parq', type:'multi', eyebrow:'Saúde', title:'Alguma dessas situações se aplica a você?', hint:'Marque todas que se aplicam. Isso ajuda a montar um treino seguro para você.', opts:PARQ.concat(['Nenhuma dessas'])},
   {name:'lesoes', type:'area', eyebrow:'Saúde', title:'Tem alguma lesão, dor ou cirurgia?', hint:'Conte onde e há quanto tempo. Se não tiver, é só continuar.', ph:'Ex.: dor no joelho direito ao agachar, cirurgia no ombro em 2022...'},
   {name:'medicamentos', type:'area', eyebrow:'Saúde', title:'Usa algum medicamento ou tem alguma condição de saúde?', hint:'Ex.: hipertensão, diabetes, asma, hipotireoidismo. Se não, é só continuar.', ph:'Escreva aqui'},
-  {name:'preferencias', type:'area', eyebrow:'Preferências', title:'Tem exercícios que você ama ou que não gosta de jeito nenhum?', hint:'Opcional, mas ajuda o Thailan a montar um treino que você vai querer fazer.', ph:'Ex.: amo treino de perna, odeio esteira...'},
-  {name:'observacoes', type:'area', eyebrow:'Para finalizar', title:'Quer contar mais alguma coisa ao Thailan?', hint:'Sono, trabalho, alimentação, o que te motiva. Tudo ajuda.', ph:'Opcional'},
+  {name:'preferencias', type:'area', eyebrow:'Preferências', title:'Tem exercícios que você ama ou que não gosta de jeito nenhum?', hint:'Opcional, mas me ajuda a montar um treino que você vai ter vontade de fazer.', ph:'Ex.: amo treino de perna, odeio esteira...'},
+  {name:'observacoes', type:'area', eyebrow:'Para finalizar', title:'Quer me contar mais alguma coisa?', hint:'Sono, trabalho, alimentação, o que te motiva. Tudo ajuda.', ph:'Opcional'},
   {name:'consentimento', type:'consent', eyebrow:'Confirmação', title:'Antes de enviar'},
   {type:'done'}
 ];
@@ -129,10 +129,13 @@ function el(tag, cls, txt){var e=document.createElement(tag); if(cls) e.classNam
 function build(){
   steps.forEach(function(s,i){
     var sl = el('section','slide'); sl.dataset.i = i; var q = el('div','q'); sl.appendChild(q);
-    if(s.type==='intro'){
-      q.appendChild(el('span','eyebrow','Compra confirmada'));
+    if(s.type==='gate'){
+      q.appendChild(el('span','eyebrow','Área do aluno'));
       var h=el('h1'); h.innerHTML='Vamos montar <span class="metal">o seu treino.</span>'; q.appendChild(h);
-      q.appendChild(el('p','lead','São algumas perguntas rápidas sobre você, sua rotina e sua saúde. Leva uns 4 minutos, e é com essas respostas que o Thailan monta o seu treino individualizado.'));
+      q.appendChild(el('p','lead','Que bom ter você aqui! Para começar, digite o e-mail que você usou na compra. É por ele que você também vai receber o acesso ao app de treino.'));
+      var gi=el('input'); gi.type='email'; gi.name='email'; gi.placeholder='seuemail@exemplo.com'; gi.autocomplete='email'; gi.inputMode='email';
+      gi.addEventListener('input',function(){data.email=gi.value.trim().toLowerCase();clearErr();});
+      q.appendChild(gi); q.appendChild(el('p','err'));
     } else if(s.type==='done'){
       q.id='doneBox';
     } else {
@@ -187,12 +190,13 @@ function build(){
 
 function slides(){return stage.querySelectorAll('.slide');}
 function clearErr(){var e=slides()[cur].querySelector('.err'); if(e) e.textContent='';}
+function errHTML(html){var e=slides()[cur].querySelector('.err'); if(e) e.innerHTML=html;}
 function err(msg){var e=slides()[cur].querySelector('.err'); if(e) e.textContent=msg; var f=slides()[cur].querySelector('input,textarea'); if(f) f.focus();}
 
 function valid(){
   var s=steps[cur];
   if(s.type==='text' && s.req && (!data[s.name] || data[s.name].length<3)){err('Escreva seu nome completo para continuar.');return false;}
-  if(s.type==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email||'')){err('Confira o e-mail. Ele precisa estar certinho para você receber o acesso.');return false;}
+  if(s.type==='gate' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email||'')){err('Confira o e-mail. Use o mesmo da compra.');return false;}
   if(s.type==='tel' && (data.whatsapp||'').replace(/\D/g,'').length<10){err('Coloque o número com DDD.');return false;}
   if(s.type==='number'){var n=+data[s.name]; if(!n||n<10||n>100){err('Coloque uma idade válida.');return false;}}
   if(s.type==='pair' && (!data.peso || !data.altura)){err('Preencha peso e altura para continuar.');return false;}
@@ -212,15 +216,15 @@ function show(n, dir){
   backBtn.hidden = (n===0 || s.type==='done');
   nav.classList.toggle('hide', s.type==='done');
   var isChoice = s.type==='choice';
-  nextBtn.firstChild.textContent = s.type==='intro' ? 'Começar ' : (s.type==='consent' ? 'Enviar respostas ' : (isChoice?'Continuar ':'Continuar '));
-  document.getElementById('enterHint').style.visibility = (s.type==='area'||isChoice||s.type==='multi'||s.type==='consent'||s.type==='intro')?'hidden':'visible';
+  nextBtn.firstChild.textContent = s.type==='gate' ? 'Liberar acesso ' : (s.type==='consent' ? 'Enviar respostas ' : (isChoice?'Continuar ':'Continuar '));
+  document.getElementById('enterHint').style.visibility = (s.type==='area'||isChoice||s.type==='multi'||s.type==='consent')?'hidden':'visible';
   var f=all[n].querySelector('input:not([type=checkbox]),textarea');
   if(f && window.innerWidth>600) setTimeout(function(){f.focus({preventScroll:true})},450);
 }
 
 function go(d){
   if(sending) return;
-  if(d>0){ if(!valid()) return; if(steps[cur].type==='consent'){ submit(); return; } }
+  if(d>0){ if(!valid()) return; if(steps[cur].type==='consent'){ submit(); return; } if(steps[cur].type==='gate'){ checkGate(); return; } }
   var n=Math.max(0,Math.min(steps.length-1,cur+d)); show(n,d);
 }
 
@@ -229,6 +233,22 @@ function summary(){
   var labels={nome:'Nome',email:'E-mail do app',whatsapp:'WhatsApp',idade:'Idade',sexo:'Sexo',peso:'Peso (kg)',altura:'Altura (cm)',objetivo:'Objetivo',experiencia:'Experiência',local:'Local de treino',dias_semana:'Dias por semana',tempo_treino:'Tempo por treino',saude_parq:'Saúde',lesoes:'Lesões/dores',medicamentos:'Medicamentos/condições',preferencias:'Preferências',observacoes:'Observações'};
   Object.keys(labels).forEach(function(k){ var v=data[k]; if(Array.isArray(v)) v=v.join('; '); if(v) lines.push(labels[k]+': '+v); });
   return lines.join('\n');
+}
+
+function rpc(fn, body){
+  return fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn, {method:'POST', headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}, body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function semCompra(){
+  var msg='Oi, Thailan! Tentei abrir a anamnese com o e-mail '+(data.email||'')+', mas não encontrei minha compra. Pode me ajudar?';
+  errHTML('Não encontrei uma compra com esse e-mail. Confira se digitou o mesmo e-mail usado no pagamento ou <a href="https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">fale comigo no WhatsApp</a>.');
+}
+function checkGate(){
+  sending=true; nextBtn.disabled=true; nextBtn.firstChild.textContent='Verificando... ';
+  rpc('anamnese_liberada',{p_email:data.email})
+    .then(function(r){ sending=false; nextBtn.disabled=false;
+      if(r && r.liberada){ show(cur+1,1); } else { show(cur,0); semCompra(); } })
+    .catch(function(){ sending=false; nextBtn.disabled=false; show(cur,0); err('Não consegui verificar agora. Tente de novo em instantes.'); });
 }
 
 function submit(){
@@ -243,8 +263,8 @@ function submit(){
     preferencias:data.preferencias||null, observacoes:data.observacoes||null, consentimento:data.consentimento==='Sim'
   };
   if(!SUPABASE_URL){ finish(false); return; }
-  fetch(SUPABASE_URL+'/rest/v1/anamneses', {method:'POST', headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=minimal'}, body:JSON.stringify(row)})
-    .then(function(r){ if(!r.ok) throw new Error(r.status); finish(true); })
+  rpc('enviar_anamnese',{d:row})
+    .then(function(r){ if(r!=='ok') throw new Error(r); finish(true); })
     .catch(function(){ finish(false); });
 }
 
@@ -253,21 +273,21 @@ function finish(ok){
   var box=document.getElementById('doneBox'); box.innerHTML='';
   box.appendChild(el('span','eyebrow','Respostas recebidas'));
   var first=(data.nome||'').split(' ')[0];
-  var h=el('h1'); h.innerHTML='Obrigado'+(first?', '+first.replace(/[<>&"]/g,''):'')+'! <span class="metal">Agora é com o Thailan.</span>'; box.appendChild(h);
+  var h=el('h1'); h.innerHTML='Obrigado'+(first?', '+first.replace(/[<>&"]/g,''):'')+'! <span class="metal">Agora é comigo.</span>'; box.appendChild(h);
   var ul=el('ul','done-list');
-  [['01','O Thailan analisa suas respostas e monta o seu treino individualizado.'],
+  [['01','Vou analisar as suas respostas e montar o seu treino individualizado.'],
    ['02','Em até 3 dias úteis, o acesso ao aplicativo chega no e-mail '+(data.email||'cadastrado')+'.'],
-   ['03','Toda semana, ele fala com você pelo WhatsApp para saber como foram os treinos.']
+   ['03','Toda semana eu falo com você pelo WhatsApp para saber como foram os treinos.']
   ].forEach(function(x){var li=el('li'); li.appendChild(el('b',null,x[0])); li.appendChild(el('span',null,x[1])); ul.appendChild(li);});
   box.appendChild(ul);
   var flagged=(data.saude_parq||[]).filter(function(x){return x!=='Nenhuma dessas'}).length;
-  if(flagged) box.appendChild(el('p','note','Como você marcou alguma condição de saúde, o Thailan pode pedir uma liberação médica antes de começar. É para a sua segurança.'));
+  if(flagged) box.appendChild(el('p','note','Como você marcou alguma condição de saúde, posso te pedir uma liberação médica antes de começar. É para a sua segurança.'));
   var msg = ok ? 'Oi, Thailan! Sou '+(data.nome||'')+', acabei de contratar a consultoria online e já respondi a anamnese. Estou no aguardo do meu treino!' : summary();
   var a=el('a','btn wa'); a.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg); a.target='_blank'; a.rel='noopener';
   a.innerHTML='<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.4L3 29l7-1.8c1.8 1 3.9 1.5 6 1.5 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.2 9.9 10 5.2 16 5.2s10.8 4.7 10.8 10.6S22 26.4 16 26.4z"/></svg>';
-  a.appendChild(document.createTextNode(ok?' Falar com o Thailan':' Enviar respostas pelo WhatsApp'));
+  a.appendChild(document.createTextNode(ok?' Falar comigo no WhatsApp':' Enviar respostas pelo WhatsApp'));
   box.appendChild(a);
-  if(!ok) box.appendChild(el('p','fallback','Não conseguimos enviar automaticamente. Toque no botão acima para mandar suas respostas direto para o Thailan pelo WhatsApp.'));
+  if(!ok) box.appendChild(el('p','fallback','Não consegui receber automaticamente. Toque no botão acima para me mandar suas respostas pelo WhatsApp.'));
   show(steps.length-1,1);
 }
 
