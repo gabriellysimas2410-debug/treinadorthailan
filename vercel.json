@@ -1,4 +1,7 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {"source": "/:path*", "has": [{"type": "host", "value": "treinadorthailan.vercel.app"}], "destination": "https://www.treinadorthailan.com.br/:path*", "permanent": true}
+  ],
   "headers": [{"source": "/img/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]
 }

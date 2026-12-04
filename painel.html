@@ -56,6 +56,10 @@ main{flex:999 1 560px;padding:28px clamp(16px,3vw,40px) 60px;display:flex;flex-d
 .row:hover{background:#1a1b1c}
 .row .n{font-weight:600}
 .row .s{font-size:13px;color:var(--muted)}
+.row .open{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--silver);color:#fff;font-family:Montserrat;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.row:hover .open{background:#fff;color:#000}
+.grid2>*,label{min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
 .pill{font-size:12px;font-weight:600;padding:4px 10px;white-space:nowrap;border:1px solid var(--graf);color:var(--silver)}
 .pill.montar_treino{border-color:var(--warn);color:#f3c79b;background:#1d1712}
 .pill.treino_entregue{background:var(--silver);border-color:var(--silver);color:#000}
@@ -265,13 +269,13 @@ function render() {
   alunos.filter(a => a.status === 'montar_treino').forEach(a => tasks.push([a, 'Monte o treino de ' + primeiro(a.nome) + ' e cadastre no Avaliação PRO', 'Anamnese recebida em ' + fmt(anam[a.id]?.criado_em) + (anam[a.id]?.alerta_saude ? ' · atenção à saúde' : '')]));
   alunos.filter(a => a.status === 'aguardando_anamnese').forEach(a => tasks.push([a, 'Lembre ' + primeiro(a.nome) + ' de responder a anamnese', 'Comprou em ' + fmt(a.comprado_em)]));
   paraRenovar().slice(0, 5).forEach(a => { const d = diasAte(a.vence_em); tasks.push([a, 'Ofereça a renovação para ' + primeiro(a.nome), d < 0 ? 'Venceu há ' + (-d) + ' dia(s)' : 'Vence em ' + d + ' dia(s)']); });
-  $('tasks').innerHTML = tasks.length ? tasks.map(([a, t, s], i) => '<button class="row" data-open="' + esc(a.id) + '"><span><span class="n">' + esc(t) + '</span><br><span class="s">' + esc(s) + '</span></span><span class="s">Abrir →</span></button>').join('') : '<p class="empty">Tudo em dia por aqui. Nenhuma pendência agora.</p>';
+  $('tasks').innerHTML = tasks.length ? tasks.map(([a, t, s], i) => '<button class="row" data-open="' + esc(a.id) + '"><span><span class="n">' + esc(t) + '</span><br><span class="s">' + esc(s) + '</span></span><span class="open">Abrir ficha →</span></button>').join('') : '<p class="empty">Tudo em dia por aqui. Nenhuma pendência agora.</p>';
 
   let lst = alunos;
   if (filtro === 'ativos') lst = ativos();
   else if (filtro !== 'todos') lst = alunos.filter(a => a.status === filtro);
   if (busca) lst = lst.filter(a => (a.nome + ' ' + a.email).toLowerCase().includes(busca));
-  $('list').innerHTML = lst.length ? lst.map(a => '<button class="row" data-open="' + esc(a.id) + '"><span style="flex:1 1 220px"><span class="n">' + esc(a.nome) + '</span>' + alerta(a) + '<br><span class="s">' + esc(PLANOS[a.plano] || 'Plano não informado') + ' · ' + (a.vence_em ? 'vence ' + fmt(a.vence_em) : 'sem vencimento') + '</span></span>' + pill(a.status) + '</button>').join('') : '<p class="empty">Nenhum aluno aqui ainda. Quando alguém responder a anamnese, aparece sozinho.</p>';
+  $('list').innerHTML = lst.length ? lst.map(a => '<button class="row" data-open="' + esc(a.id) + '"><span style="flex:1 1 220px"><span class="n">' + esc(a.nome) + '</span>' + alerta(a) + '<br><span class="s">' + esc(PLANOS[a.plano] || 'Plano não informado') + ' · ' + (a.vence_em ? 'vence ' + fmt(a.vence_em) : 'sem vencimento') + '</span></span><span style="display:flex;gap:10px;align-items:center">' + pill(a.status) + '<span class="open">Abrir ficha →</span></span></button>').join('') : '<p class="empty">Nenhum aluno aqui ainda. Quando alguém responder a anamnese, aparece sozinho.</p>';
 
   const rv = paraRenovar();
   $('renovList').innerHTML = rv.length ? rv.map(a => { const d = diasAte(a.vence_em); return '<div class="row" style="cursor:default"><span style="display:flex;gap:14px;align-items:center"><span class="days' + (d <= 3 ? ' late' : '') + '">' + (d < 0 ? 'venc.' : d + 'd') + '</span><span><span class="n">' + esc(a.nome) + '</span><br><span class="s">' + esc(PLANOS[a.plano] || '') + ' · vence ' + fmt(a.vence_em) + '</span></span></span><a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(a.whatsapp, 'Oi, ' + primeiro(a.nome) + '! Tudo bem? Seu plano da consultoria vence em ' + fmt(a.vence_em) + '. Bora renovar para continuar evoluindo? Posso te mandar as opções de plano.')) + '">Lembrete no WhatsApp</a></div>'; }).join('') : '<p class="empty">Ninguém vencendo nos próximos 14 dias.</p>';
