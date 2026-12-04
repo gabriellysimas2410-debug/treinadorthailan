@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treinador Thailan</title>
+<meta name="description" content="Consultoria de treino online com o Treinador Thailan, profissional de Educação Física. planos a partir de R$160 por mês, treino no aplicativo e acompanhamento semanal.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confiante, direto, de academia — sem gritar
+   IDEA: um manual de marca em movimento: o TT se desenha, as seções entram como pranchas
+   PICTURE: TT gigante em contorno + comparador de antes e depois arrastável
+   COLOUR and TYPE: preto, grafite #3C3F40, prata escovada; Montserrat 900 em caixa alta + Inter
+   LAYOUT: abertura em tela cheia, seções largas, método rolando na horizontal */
+:root{color-scheme:dark;--bg:#000;--panel:#0f1011;--line:#2a2c2d;--graf:#3C3F40;--silver:#BFC3C7;--ink:#fff;--muted:#9a9ea2;
+--metal:linear-gradient(100deg,#8e9296 0%,#f4f5f6 22%,#a9adb1 45%,#e6e8ea 62%,#8e9296 85%,#d8dbde 100%)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.lock{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.02;letter-spacing:-.015em}
+.wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+.metal{background:var(--metal);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.kicker{font-family:Montserrat;font-weight:700;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--silver)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;font-family:Montserrat;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:#000;border:0;cursor:pointer;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--silver)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--graf)}
+.btn.ghost:hover{background:#151617}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* abertura */
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;transition:clip-path .9s cubic-bezier(.77,0,.18,1);clip-path:inset(0 0 0 0)}
+#intro.out{clip-path:inset(0 0 100% 0)}
+#intro .box{display:grid;place-items:center;gap:22px}
+#intro svg{width:min(260px,56vw);height:auto;overflow:visible}
+#intro path{fill:transparent;stroke:#BFC3C7;stroke-width:2.2;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.3s cubic-bezier(.6,0,.2,1) forwards,fillin .6s ease 1.15s forwards}
+#intro path+path{animation-delay:.18s,1.3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{to{fill:#3C3F40;stroke:#3C3F40}}
+#intro .word{display:flex;gap:.5em;font-family:Montserrat;font-weight:800;font-size:clamp(13px,2.6vw,17px);letter-spacing:.5em;color:#fff}
+#intro .word span{opacity:0;transform:translateY(14px);animation:up .5s ease forwards}
+#intro .skip{position:absolute;bottom:28px;right:24px;font-size:12px;letter-spacing:.2em;color:var(--muted);background:none;border:0;cursor:pointer;padding:12px;font-family:Montserrat;font-weight:700}
+@keyframes up{to{opacity:1;transform:none}}
+
+/* topo */
+.bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--metal);z-index:60}
+header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.solid{background:rgba(0,0,0,.82);backdrop-filter:blur(12px);border-color:#1a1b1c}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.nav img{height:40px;width:auto}
+.links{display:flex;align-items:center;gap:26px;margin-left:auto;font-size:14px;font-weight:600;color:var(--silver)}
+.links a:not(.btn):hover{color:#fff}
+.links .btn{min-height:44px;padding:0 18px;font-size:12px}
+.menu-btn{display:none;width:48px;height:48px;background:none;border:1px solid var(--graf);color:#fff;cursor:pointer}
+.menu-btn svg{width:22px;height:22px}
+#menu{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;justify-content:center;padding:32px;gap:6px;transform:translateY(-100%);transition:transform .6s cubic-bezier(.77,0,.18,1)}
+#menu.open{transform:none}
+#menu a{font-family:Montserrat;font-weight:900;font-size:clamp(34px,9vw,56px);text-transform:uppercase;line-height:1.15;color:#fff}
+#menu a:hover{color:var(--silver)}
+#menu .close{position:absolute;top:14px;right:16px}
+@media(max-width:900px){.links a:not(.btn){display:none}.menu-btn{display:grid;place-items:center}.nav{gap:10px}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:110px 0 80px;overflow:hidden}
+.hero .tt{position:absolute;right:-6vw;top:50%;transform:translateY(-50%);width:min(70vw,860px);height:auto;opacity:.9;pointer-events:none}
+.hero .tt path{fill:none;stroke:#2a2c2d;stroke-width:1.2}
+.hero .in{position:relative;z-index:2;max-width:820px}
+.hero h1{font-size:clamp(46px,9vw,118px);margin:20px 0 26px}
+.line{display:block;overflow:hidden}
+.line>span{display:block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.ready .line>span{transform:none}
+.ready .line:nth-child(2)>span{transition-delay:.12s}
+.rot{font-size:clamp(18px,2.6vw,24px);color:var(--silver);margin-bottom:34px;min-height:1.6em}
+.rot b{color:#fff;font-weight:600;display:inline-block;transition:opacity .35s,transform .35s}
+.rot b.swap{opacity:0;transform:translateY(8px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 32px}
+.pills span{font-size:13px;font-weight:600;color:#fff;border:1px solid var(--graf);padding:8px 12px;background:rgba(0,0,0,.5)}
+.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.perk{background:#000;padding:34px 28px;display:flex;flex-direction:column;gap:12px;transition:background .3s}
+.perk:hover{background:#0f1011}
+.perk svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6}
+.perk h3{font-size:20px}
+.perk p{color:var(--silver);font-size:15px}
+@media(max-width:960px){.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.perks{grid-template-columns:1fr}}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;color:var(--muted);font-family:Montserrat;font-weight:700}
+.cue i{width:1px;height:44px;background:linear-gradient(#fff,transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* faixa */
+.marquee{border-block:1px solid var(--line);overflow:hidden;background:#070708}
+.marquee .track{display:flex;width:max-content;animation:mq 38s linear infinite}
+.marquee span{font-family:Montserrat;font-weight:900;font-size:clamp(22px,3.4vw,40px);text-transform:uppercase;padding:18px 28px;white-space:nowrap;color:#fff}
+.marquee span:nth-child(even){color:transparent;-webkit-text-stroke:1px #6b6f73}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section.band{padding:clamp(80px,10vw,140px) 0}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.h2{font-size:clamp(34px,5.6vw,72px);margin:16px 0 20px}
+.lead{font-size:18px;color:var(--silver);max-width:60ch}
+
+/* ricardo */
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,72px);align-items:center}
+.photo{position:relative;aspect-ratio:4/5;background:linear-gradient(160deg,#17181a,#0a0a0b);border:1px solid var(--graf);display:grid;place-items:center;overflow:hidden}
+.photo svg{width:62%;opacity:.5}
+.photo svg path{fill:#232527}
+.photo .tag{position:absolute;left:16px;bottom:16px;font-size:13px;color:var(--muted);border:1px dashed var(--graf);padding:6px 10px;background:#000}
+.photo::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%) border-box;background-size:250% 100%;animation:shine 5s linear infinite;pointer-events:none;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor}
+.about p{color:var(--silver);font-size:17px;margin-bottom:16px;max-width:58ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+.facts span{font-family:Montserrat;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--graf);padding:10px 14px}
+.quote{font-family:Montserrat;font-weight:800;font-size:clamp(20px,2.4vw,26px);line-height:1.25;text-transform:uppercase;border-left:3px solid #fff;padding-left:18px;margin-top:8px}
+@media(max-width:800px){.about{grid-template-columns:1fr}.photo{max-width:440px}}
+
+/* método horizontal */
+#metodo{position:relative}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.hz{display:flex;gap:20px;padding-inline:max(16px,calc((100vw - 1240px)/2));will-change:transform}
+.card{flex:0 0 min(440px,82vw);min-height:380px;background:var(--panel);border:1px solid var(--line);padding:34px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.card .num{font-family:Montserrat;font-weight:900;font-size:120px;line-height:.8;color:transparent;-webkit-text-stroke:1px #4a4d50;position:absolute;right:20px;top:24px}
+.card .ic{width:52px;height:52px;border:1px solid var(--graf);display:grid;place-items:center}
+.card .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8}
+.card h3{font-size:26px;margin-top:auto}
+.card p{color:var(--silver)}
+.card.hl{background:#fff;color:#000}.card.hl p{color:#333}.card.hl .num{-webkit-text-stroke:1px #c4c7ca}.card.hl .ic{border-color:#ccc}.card.hl .ic svg{stroke:#000}
+.hzbar{height:2px;background:var(--line);width:min(1240px,100% - 32px);margin-inline:auto}
+.hzbar i{display:block;height:100%;width:0;background:#fff}
+@media(max-width:760px){.pin{position:static;height:auto;padding:90px 0}.hz{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;scrollbar-width:none}.hz::-webkit-scrollbar{display:none}.card{scroll-snap-align:center}.hzbar{display:none}}
+
+/* resultados */
+.hint{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:#fff;font-weight:600}
+.hint svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.ctrack{position:relative;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc((100% - min(540px,80vw))/2);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ctrack::-webkit-scrollbar{display:none}
+.cslide{flex:0 0 min(540px,80vw);scroll-snap-align:center;transition:opacity .45s,transform .45s}
+.cslide:not(.on){opacity:.4;transform:scale(.96)}
+.cmp{position:relative;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--graf);user-select:none;-webkit-user-select:none;background:#111}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.cmp .after{clip-path:inset(0 0 0 var(--p,50%))}
+.cmp .grab{position:absolute;top:0;bottom:0;left:var(--p,50%);width:56px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;z-index:2;outline:none}
+.cmp .grab::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-1px);background:#fff}
+.cmp .grab b{position:absolute;top:50%;left:50%;width:52px;height:52px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .2s}
+.cmp .grab:focus-visible b{outline:2px solid #fff;outline-offset:4px}
+.cmp.drag .grab b{transform:translate(-50%,-50%) scale(1.1)}
+.cmp .grab svg{width:24px;height:24px;stroke:#000;fill:none;stroke-width:2.2}
+.cmp .lab{position:absolute;top:14px;font-family:Montserrat;font-weight:800;font-size:11px;letter-spacing:.2em;padding:7px 11px;z-index:1}
+.cmp .l1{left:14px;background:#000;color:#fff}.cmp .l2{right:14px;background:#fff;color:#000}
+.cname{display:block;margin-top:12px;font-family:Montserrat;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
+.cnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+.cbtn{width:52px;height:52px;border:1px solid var(--graf);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .25s}
+.cbtn:hover{background:#151617}
+.cbtn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2}
+.cdots{display:flex;gap:8px}
+.cdots button{width:26px;height:4px;padding:0;border:0;background:var(--graf);cursor:pointer;transition:width .3s,background .3s}
+.cdots button.on{width:46px;background:#fff}
+.ccount{font-family:Montserrat;font-weight:800;font-size:13px;letter-spacing:.14em;color:var(--silver)}
+.small{font-size:13px;color:var(--muted)}
+
+/* oferta */
+.offer{position:relative;border:1px solid var(--silver);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);overflow:hidden}
+.offer .l{padding:clamp(28px,4vw,56px)}
+.offer .r{padding:clamp(28px,4vw,56px);background:#fff;color:#000;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.inc{list-style:none;display:grid;gap:14px;margin-top:28px}
+.inc li{display:flex;gap:14px;align-items:flex-start;font-size:17px;opacity:0;transform:translateX(-16px);transition:opacity .6s,transform .6s}
+.in .inc li{opacity:1;transform:none}
+.inc svg{flex:none;width:22px;height:22px;margin-top:3px;stroke:#fff;fill:none;stroke-width:2.4}
+.price{font-family:Montserrat;font-weight:900;font-size:clamp(72px,10vw,128px);line-height:.9;letter-spacing:-.03em;white-space:nowrap}
+.price small{font-size:.35em;vertical-align:.95em;margin-right:4px}
+.offer .r .btn{background:#000;color:#fff;margin-top:12px}
+.offer .r .btn:hover{background:#222}
+.offer .r .small{color:#444}
+.offer .r a.q{font-size:14px;text-decoration:underline;text-underline-offset:4px;color:#333}
+@media(max-width:860px){.offer{grid-template-columns:1fr}}
+
+/* planos */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.plan{position:relative;background:var(--panel);border:1px solid var(--line);padding:32px 28px;display:flex;flex-direction:column;gap:6px;transition:transform .35s,border-color .35s}
+.plan:hover{transform:translateY(-6px);border-color:#55585b}
+.plan.hl{background:#fff;color:#000;border-color:#fff}
+.plan.hl:hover{border-color:#fff}
+.pbadge{position:absolute;top:-1px;right:24px;transform:translateY(-50%);background:#000;color:#fff;border:1px solid #fff;font-family:Montserrat;font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:7px 12px}
+.pname{font-family:Montserrat;font-weight:900;font-size:24px;text-transform:uppercase}
+.pdur{font-size:14px;color:var(--muted)}
+.plan.hl .pdur,.plan.hl .pmo{color:#444}
+.pprice{font-family:Montserrat;font-weight:900;font-size:clamp(56px,6vw,76px);line-height:.95;letter-spacing:-.03em;margin-top:18px;white-space:nowrap}
+.pprice small{font-size:.32em;vertical-align:1.1em;margin-right:4px}
+.pmo{font-size:15px;color:var(--silver);font-weight:600}
+.psave{font-family:Montserrat;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;min-height:18px;color:#fff}
+.plan.hl .psave{color:#000}
+.plan .btn{margin:18px 0 22px;width:100%}
+.plan.hl .btn{background:#000;color:#fff}.plan.hl .btn:hover{background:#222}
+.phead{font-family:Montserrat;font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+.plan.hl .phead{color:#555;border-color:#ddd}
+.plan .inc{margin-top:14px;gap:12px}
+.plan .inc li{font-size:15px}
+.plan.hl .inc svg{stroke:#000}
+@media(max-width:960px){.plans{grid-template-columns:1fr;max-width:520px}.plan.hl{order:-1}}
+/* dúvidas */
+.faq{display:grid;gap:0;max-width:900px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:24px 4px;display:flex;justify-content:space-between;gap:20px;align-items:center;font-family:Montserrat;font-weight:700;font-size:clamp(16px,2vw,19px)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:34px;height:34px;border:1px solid var(--graf);display:grid;place-items:center;transition:transform .35s,background .35s}
+.faq summary i svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.4}
+.faq details[open] summary i{transform:rotate(45deg);background:#fff}.faq details[open] summary i svg{stroke:#000}
+.faq details p{padding:0 4px 26px;color:var(--silver);max-width:70ch}
+
+/* final */
+.final{position:relative;padding:clamp(100px,14vw,180px) 0;overflow:hidden;text-align:center;border-top:1px solid var(--line)}
+.final h2{font-size:clamp(40px,8vw,104px);margin:18px auto 36px;max-width:14ch}
+.final .bgtt{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.final .bgtt svg{width:min(90vw,1000px)}
+.final .bgtt path{fill:none;stroke:#1b1c1e;stroke-width:1}
+.final .wrap{position:relative}
+footer{border-top:1px solid #1a1b1c;padding:34px 0 40px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer img{height:36px;width:auto}
+.wa{position:fixed;right:18px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .25s}
+.wa:hover{transform:scale(1.07)}
+.wa svg{width:30px;height:30px;fill:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal,.line>span,.inc li{opacity:1;transform:none}}
+</style>
+</head>
+<body class="lock">
+
+<div id="intro" aria-hidden="true">
+  <div class="box">
+    <svg viewBox="0 0 300 170"><path d="M8 6 H150 L138 40 H98 L64 164 H26 L60 40 H0 Z"/><path d="M150 6 H292 L280 40 H240 L206 164 H168 L202 40 H140 Z"/></svg>
+    <div class="word" id="introWord"></div>
+  </div>
+  <button class="skip" id="skip" aria-label="Pular abertura">PULAR</button>
+</div>
+
+<div class="bar" id="bar"></div>
+<header id="top">
+  <div class="wrap nav">
+    <a href="#inicio" aria-label="Início"><img src="img/foto-389102c4.jpg" alt="Treinador Thailan"></a>
+    <nav class="links" aria-label="Seções">
+      <a href="#ricardo">O Thailan</a>
+      <a href="#metodo">Como funciona</a>
+      <a href="#resultados">Resultados</a>
+      <a href="#consultoria">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a class="btn" href="#consultoria">Ver planos</a>
+    </nav>
+    <button class="menu-btn" id="openMenu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  </div>
+</header>
+
+<nav id="menu" aria-label="Menu">
+  <button class="menu-btn close" id="closeMenu" aria-label="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <a href="#ricardo">O Thailan</a>
+  <a href="#metodo">Como funciona</a>
+  <a href="#resultados">Resultados</a>
+  <a href="#consultoria">Planos</a>
+  <a href="#duvidas">Dúvidas</a>
+</nav>
+
+<main id="inicio">
+<section class="hero" id="hero">
+  <svg class="tt" viewBox="0 0 300 170" aria-hidden="true"><path d="M8 6 H150 L138 40 H98 L64 164 H26 L60 40 H0 Z"/><path d="M150 6 H292 L280 40 H240 L206 164 H168 L202 40 H140 Z"/></svg>
+  <div class="wrap">
+    <div class="in">
+      <span class="kicker">Consultoria online · Treinador Thailan</span>
+      <h1><span class="line"><span>Treine com</span></span><span class="line"><span class="metal">direção.</span></span></h1>
+      <p class="rot">Treino individualizado para quem quer <b id="rot">emagrecer</b></p>
+      <div class="pills"><span>Treino no app</span><span>Pronto em até 3 dias úteis</span><span>Acompanhamento semanal</span></div>
+      <div class="cta">
+        <a class="btn" href="#consultoria">Ver planos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#ricardo">Conhecer o Thailan</a>
+      </div>
+    </div>
+  </div>
+  <div class="cue" aria-hidden="true">ROLE<i></i></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mq"></div></div>
+
+<section class="band" id="vantagens" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="reveal" style="margin-bottom:36px"><span class="kicker">Por que a consultoria online</span><h2 class="h2">Seu treino <span class="metal">na palma da mão.</span></h2><p class="lead">Tudo o que você precisa para treinar com direção, onde e quando quiser.</p></div>
+    <div class="perks reveal">
+      <div class="perk"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>Na palma da mão</h3><p>Treino no aplicativo, com vídeo de cada exercício. Abriu, treinou.</p></div>
+      <div class="perk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Até 3 dias úteis</h3><p>Seu treino fica pronto rápido, logo depois da anamnese.</p></div>
+      <div class="perk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><h3>Acompanhamento semanal</h3><p>Toda semana o Thailan acompanha sua evolução e ajusta o treino.</p></div>
+      <div class="perk"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 6H5v15h14V6h-1M9 12h6M9 16h4"/></svg><h3>100% personalizado</h3><p>Anamnese online sobre seu objetivo, rotina e saúde. O treino é feito para você.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ricardo">
+  <div class="wrap about">
+    <div class="photo reveal">
+      <svg viewBox="0 0 300 170" aria-hidden="true"><path d="M8 6 H150 L138 40 H98 L64 164 H26 L60 40 H0 Z"/><path d="M150 6 H292 L280 40 H240 L206 164 H168 L202 40 H140 Z"/></svg>
+      <span class="tag">Foto do Thailan aqui</span>
+    </div>
+    <div class="reveal">
+      <span class="kicker">Quem vai te treinar</span>
+      <h2 class="h2">Prazer, <span class="metal">sou o Thailan.</span></h2>
+      <p>Sou profissional de Educação Física e professor de musculação na Zona Sul de São Paulo. Todo dia acompanho de perto gente de todas as idades: quem nunca treinou, quem parou e quer voltar, quem treina há anos e travou.</p>
+      <p>Na consultoria online, levo esse mesmo cuidado para onde você estiver. Seu treino é montado a partir do seu objetivo, da sua rotina e do seu histórico, e eu acompanho a sua evolução toda semana.</p>
+      <div class="facts"><span>CREF 198394-G/SP</span><span>Musculação &amp; personal</span><span>Online e presencial</span></div>
+      <p class="quote">Ninguém precisa se sentir constrangido pelo corpo para começar.</p>
+    </div>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="pin">
+    <div class="wrap reveal">
+      <span class="kicker">Como funciona</span>
+      <h2 class="h2" style="margin-bottom:0">Prático do começo <span class="metal">ao fim.</span></h2>
+    </div>
+    <div class="hz" id="hz">
+      <article class="card"><span class="num">1</span><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 10h18M7 15h4"/></svg></span><h3>Contrate em minutos</h3><p>Pix ou cartão, direto pelo site. Prático, rápido e seguro.</p></article>
+      <article class="card"><span class="num">2</span><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 6H5v15h14V6h-1M9 12h6M9 16h4"/></svg></span><h3>Anamnese online</h3><p>Um questionário rápido e personalizado sobre seu objetivo, rotina, saúde e preferências, para montar um treino só seu.</p></article>
+      <article class="card hl"><span class="num">3</span><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h3>Na palma da mão</h3><p>Em até 3 dias úteis, seu treino chega no aplicativo, com vídeo de cada exercício. É só abrir e treinar.</p></article>
+      <article class="card"><span class="num">4</span><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><h3>Acompanhamento semanal</h3><p>O Thailan fala com você pelo WhatsApp, entende como foram os treinos e ajusta o que for preciso.</p></article>
+    </div>
+    <div class="hzbar"><i id="hzbar"></i></div>
+  </div>
+</section>
+
+<section class="band" id="resultados">
+  <div class="wrap reveal" style="margin-bottom:34px">
+    <span class="kicker">Resultados</span>
+    <h2 class="h2">Arraste e veja <span class="metal">a evolução.</span></h2>
+    <p class="lead">Cada corpo responde de um jeito. O que essas alunas têm em comum é treino planejado e constância.</p>
+    <p class="hint"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg>Arraste a linha para comparar · deslize para ver mais alunas</p>
+  </div>
+  <div class="car reveal">
+    <div class="ctrack" id="ctrack"></div>
+    <div class="wrap cnav">
+      <button class="cbtn" id="cprev" aria-label="Resultado anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="cdots" id="cdots"></div>
+      <span class="ccount" id="ccount">1 / 3</span>
+      <button class="cbtn" id="cnext" aria-label="Próximo resultado"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="wrap"><p class="small" style="margin-top:18px">Imagens publicadas com autorização das alunas. Resultados variam de pessoa para pessoa.</p></div>
+</section>
+
+<section class="band" id="consultoria" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal" style="margin-bottom:36px"><span class="kicker">Planos</span><h2 class="h2">Escolha o seu <span class="metal">plano.</span></h2><p class="lead">Todos com treino individualizado na palma da mão e acompanhamento semanal. Quanto mais tempo, menos você paga por mês e mais de perto acompanha a sua evolução.</p></div>
+    <div class="plans reveal" id="offer">
+      <article class="plan">
+        <span class="pname">Mensal</span>
+        <span class="pdur">4 semanas</span>
+        <div class="pprice"><small>R$</small><span class="pnum" data-to="200">200</span></div>
+        <span class="pmo">R$ 200 por mês</span>
+        <span class="psave">&nbsp;</span>
+        <a class="btn js-checkout" data-plan="mensal" href="#consultoria">Contratar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <span class="phead">O que está incluído</span>
+        <ul class="inc"><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Anamnese online</li><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Treino no app em até 3 dias úteis</li><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Acompanhamento semanal</li><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Adaptações sempre que precisar</li><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Treino novo a cada 4 semanas</li></ul>
+      </article>
+      <article class="plan hl">
+        <span class="pbadge">Mais escolhido</span><span class="pname">Trimestral</span>
+        <span class="pdur">12 semanas</span>
+        <div class="pprice"><small>R$</small><span class="pnum" data-to="540">540</span></div>
+        <span class="pmo">R$ 180 por mês</span>
+        <span class="psave">Economia de 10%</span>
+        <a class="btn js-checkout" data-plan="trimestral" href="#consultoria">Contratar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <span class="phead">Tudo do mensal, mais</span>
+        <ul class="inc"><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Avaliação física no início e no fim, com comparativo</li><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Treino alternativo para viagem ou para treinar em casa</li></ul>
+      </article>
+      <article class="plan">
+        <span class="pname">Semestral</span>
+        <span class="pdur">24 semanas</span>
+        <div class="pprice"><small>R$</small><span class="pnum" data-to="960">960</span></div>
+        <span class="pmo">R$ 160 por mês</span>
+        <span class="psave">Economia de 20%</span>
+        <a class="btn js-checkout" data-plan="semestral" href="#consultoria">Contratar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <span class="phead">Tudo do trimestral, mais</span>
+        <ul class="inc"><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Avaliação física a cada 6 semanas</li><li><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Relatório de evolução no final</li></ul>
+      </article>
+    </div>
+    <p class="small" style="margin-top:20px">Pix ou cartão, em ambiente de pagamento seguro. Os planos trimestral e semestral podem ser parcelados no cartão. Logo após a compra, você já responde a sua anamnese online. <a href="https://wa.me/5511976243773?text=Oi%2C%20Thailan%21%20Vi%20o%20seu%20site%20e%20tenho%20uma%20d%C3%BAvida%20sobre%20a%20consultoria%20online%20antes%20de%20contratar." target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:4px;color:#fff">Ainda tem dúvidas? Fale com o Thailan.</a></p>
+  </div>
+</section>
+
+<section class="band" id="duvidas" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal" style="margin-bottom:34px"><span class="kicker">Antes de começar</span><h2 class="h2">Dúvidas <span class="metal">frequentes.</span></h2></div>
+    <div class="faq reveal">
+      <details><summary>O que acontece depois que eu pago?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Você vai na hora para a anamnese, um questionário rápido sobre seu objetivo, sua rotina e sua saúde. É com essas respostas que o Thailan monta o seu treino.</p></details>
+      <details><summary>Em quanto tempo recebo o treino?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Em até 3 dias úteis depois de responder a anamnese. O acesso ao aplicativo chega no e-mail que você informar.</p></details>
+      <details><summary>Qual a diferença entre os planos?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Todos têm anamnese online, treino no app, acompanhamento semanal e treino novo a cada 4 semanas. No trimestral e no semestral você paga menos por mês e ganha avaliações físicas com comparativo da sua evolução. O trimestral também traz um treino alternativo para viagem ou para treinar em casa, e o semestral, avaliações a cada 6 semanas e um relatório de evolução no final.</p></details>
+      <details><summary>Como é feita a avaliação física a distância?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Você envia fotos, peso e algumas medidas com fita métrica, seguindo um passo a passo simples. O Thailan registra tudo e compara com as avaliações anteriores.</p></details>
+      <details><summary>E quando o plano acabar?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Você pode renovar no mesmo plano ou trocar por outro, e o treino continua a partir da sua evolução.</p></details>
+      <details><summary>Preciso treinar em academia?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Não. O treino é montado para onde você vai treinar: academia, condomínio ou em casa, com ou sem equipamentos.</p></details>
+      <details><summary>Preciso saber treinar antes?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Não. O treino é montado para o seu momento, e cada exercício vem com vídeo e orientação no aplicativo.</p></details>
+      <details><summary>E se eu desistir?<i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></summary><p>Compras feitas pela internet podem ser canceladas em até 7 dias, conforme o Código de Defesa do Consumidor.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="bgtt" aria-hidden="true"><svg viewBox="0 0 300 170"><path d="M8 6 H150 L138 40 H98 L64 164 H26 L60 40 H0 Z"/><path d="M150 6 H292 L280 40 H240 L206 164 H168 L202 40 H140 Z"/></svg></div>
+  <div class="wrap reveal">
+    <span class="kicker">Treinador Thailan</span>
+    <h2>Seu próximo treino começa <span class="metal">hoje.</span></h2>
+    <a class="btn" href="#consultoria">Ver planos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/foto-389102c4.jpg" alt="Treinador Thailan">
+    <span>Treinador Thailan · Profissional de Educação Física · CREF 198394-G/SP</span>
+    <a href="https://instagram.com/personal.thailan" target="_blank" rel="noopener">@personal.thailan</a>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/5511976243773?text=Oi%2C%20Thailan%21%20Vi%20o%20seu%20site%20e%20tenho%20uma%20d%C3%BAvida%20sobre%20a%20consultoria%20online%20antes%20de%20contratar." target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.4L3 29l7-1.8c1.8 1 3.9 1.5 6 1.5 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.2 9.9 10 5.2 16 5.2s10.8 4.7 10.8 10.6S22 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 2.9 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></a>
+
+<script>
+{
+// LINKS DO CHECKOUT: cole aqui o link de pagamento de cada plano (Kiwify etc.)
+const CHECKOUT = { mensal: '', trimestral: '', semestral: '' };
+const planName = { mensal: 'mensal (4 semanas)', trimestral: 'trimestral (12 semanas)', semestral: 'semestral (24 semanas)' };
+document.querySelectorAll('.js-checkout').forEach(a => {
+  const pl = a.dataset.plan; if (!pl) return;
+  a.href = CHECKOUT[pl] || ('https://wa.me/5511976243773?text=' + encodeURIComponent('Oi, Thailan! Vi o seu site e quero contratar o plano ' + planName[pl] + ' da consultoria online.'));
+  a.target = '_blank'; a.rel = 'noopener';
+});
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// abertura
+const intro = document.getElementById('intro'), word = document.getElementById('introWord');
+'TREINADOR THAILAN'.split(' ').forEach((w, wi) => {
+  const g = document.createElement('div'); g.style.display = 'flex';
+  [...w].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.animationDelay = (1.2 + wi * .35 + i * .05) + 's'; g.appendChild(s); });
+  word.appendChild(g);
+});
+let opened = false;
+const openSite = () => {
+  if (opened) return; opened = true;
+  intro.classList.add('out'); document.body.classList.remove('lock');
+  setTimeout(() => { document.getElementById('hero').classList.add('ready'); }, 250);
+  setTimeout(() => { intro.remove(); }, 1100);
+};
+document.getElementById('skip').addEventListener('click', openSite);
+intro.addEventListener('click', openSite);
+setTimeout(openSite, reduce ? 200 : 2900);
+
+// menu
+const menu = document.getElementById('menu');
+const setMenu = o => { menu.classList.toggle('open', o); document.body.classList.toggle('lock', o); };
+document.getElementById('openMenu').addEventListener('click', () => setMenu(true));
+document.getElementById('closeMenu').addEventListener('click', () => setMenu(false));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+// palavra que troca
+const words = ['emagrecer', 'ganhar massa muscular', 'voltar a treinar', 'ter mais disposição', 'treinar em casa'];
+let wi = 0; const rot = document.getElementById('rot');
+if (!reduce) setInterval(() => {
+  rot.classList.add('swap');
+  setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('swap'); }, 350);
+}, 2400);
+
+// faixa
+const mq = document.getElementById('mq');
+const items = ['Treino na palma da mão', 'Pronto em até 3 dias úteis', 'Acompanhamento semanal', '100% personalizado', 'Força', 'Consistência'];
+mq.innerHTML = items.concat(items).concat(items).concat(items).map(t => '<span>' + t + '</span>').join('');
+
+// aparecer ao rolar
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+document.querySelectorAll('.inc li').forEach((li, i) => li.style.transitionDelay = (.15 + i * .09) + 's');
+
+// contador dos preços
+const priceObs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; priceObs.disconnect();
+  document.querySelectorAll('.pnum').forEach(el => {
+    const to = +el.dataset.to, t0 = performance.now(), dur = reduce ? 1 : 1200;
+    const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}), { threshold: .25 });
+priceObs.observe(document.getElementById('offer'));
+
+// topo, barra de progresso e método horizontal
+const header = document.getElementById('top'), bar = document.getElementById('bar');
+const metodo = document.getElementById('metodo'), hz = document.getElementById('hz'), hzbar = document.getElementById('hzbar');
+const wide = matchMedia('(min-width: 761px)');
+const sizeMetodo = () => {
+  if (!wide.matches) { metodo.style.height = ''; hz.style.transform = ''; return; }
+  const extra = Math.max(0, hz.scrollWidth - innerWidth);
+  metodo.style.height = (innerHeight + extra) + 'px';
+};
+const onScroll = () => {
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? y / max * 100 : 0) + '%';
+  header.classList.toggle('solid', y > 40);
+  if (wide.matches) {
+    const r = metodo.getBoundingClientRect(), extra = Math.max(0, hz.scrollWidth - innerWidth);
+    const k = Math.min(1, Math.max(0, -r.top / Math.max(1, metodo.offsetHeight - innerHeight)));
+    hz.style.transform = 'translateX(' + (-extra * k) + 'px)';
+    hzbar.style.width = (k * 100) + '%';
+  }
+};
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', () => { sizeMetodo(); onScroll(); });
+sizeMetodo(); onScroll();
+
+// carrossel de antes e depois
+const pairs = [['img/foto-95f010a6.jpg','img/foto-85ac0353.jpg'],['img/foto-73ea7e78.jpg','img/foto-4494f241.jpg'],['img/foto-da4af1cc.jpg','img/foto-1442fe59.jpg']];
+const names = ['Aluna 1', 'Aluna 2', 'Aluna 3'];
+const track = document.getElementById('ctrack'), dotsBox = document.getElementById('cdots'), ccount = document.getElementById('ccount');
+const arrow = '<svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg>';
+const slides = [], dots = [];
+pairs.forEach((pr, i) => {
+  const sl = document.createElement('div'); sl.className = 'cslide' + (i === 0 ? ' on' : '');
+  sl.setAttribute('role', 'group'); sl.setAttribute('aria-label', names[i] + ', ' + (i + 1) + ' de ' + pairs.length);
+  const c = document.createElement('div'); c.className = 'cmp';
+  const a = document.createElement('img'); a.src = pr[0]; a.alt = 'Antes — ' + names[i]; a.draggable = false;
+  const b = document.createElement('img'); b.src = pr[1]; b.alt = 'Depois — ' + names[i]; b.className = 'after'; b.draggable = false;
+  const l1 = document.createElement('span'); l1.className = 'lab l1'; l1.textContent = 'ANTES';
+  const l2 = document.createElement('span'); l2.className = 'lab l2'; l2.textContent = 'DEPOIS';
+  const g = document.createElement('div'); g.className = 'grab'; g.tabIndex = 0; g.setAttribute('role', 'slider'); g.setAttribute('aria-label', 'Comparar antes e depois'); g.setAttribute('aria-valuemin', '0'); g.setAttribute('aria-valuemax', '100'); g.setAttribute('aria-valuenow', '50');
+  const knob = document.createElement('b'); knob.innerHTML = arrow; g.appendChild(knob);
+  c.append(a, b, l1, l2, g);
+  const nm = document.createElement('span'); nm.className = 'cname'; nm.textContent = names[i];
+  sl.append(c, nm); track.appendChild(sl); slides.push(sl);
+  const set = v => { v = Math.max(0, Math.min(100, v)); c.style.setProperty('--p', v + '%'); g.setAttribute('aria-valuenow', Math.round(v)); };
+  c._set = set;
+  const fromX = x => { const r = c.getBoundingClientRect(); set((x - r.left) / r.width * 100); };
+  let dragging = false;
+  const start = e => { dragging = true; c.classList.add('drag'); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} fromX(e.clientX); e.preventDefault(); };
+  g.addEventListener('pointerdown', start);
+  c.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.target !== g && !g.contains(e.target)) start(e); });
+  const move = e => { if (dragging) fromX(e.clientX); };
+  const end = () => { dragging = false; c.classList.remove('drag'); };
+  g.addEventListener('pointermove', move); c.addEventListener('pointermove', move);
+  g.addEventListener('pointerup', end); c.addEventListener('pointerup', end); g.addEventListener('pointercancel', end); c.addEventListener('pointercancel', end);
+  g.addEventListener('keydown', e => { const cur = parseFloat(c.style.getPropertyValue('--p')) || 50; if (e.key === 'ArrowLeft') { set(cur - 5); e.preventDefault(); } if (e.key === 'ArrowRight') { set(cur + 5); e.preventDefault(); } });
+  const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Ver ' + names[i]); if (i === 0) d.className = 'on';
+  d.addEventListener('click', () => goTo(i)); dotsBox.appendChild(d); dots.push(d);
+});
+let cur = 0;
+const posOf = s => s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2;
+const goTo = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: posOf(slides[cur]), behavior: reduce ? 'auto' : 'smooth' }); mark(); };
+const mark = () => { slides.forEach((s, k) => s.classList.toggle('on', k === cur)); dots.forEach((d, k) => d.classList.toggle('on', k === cur)); ccount.textContent = (cur + 1) + ' / ' + slides.length; };
+document.getElementById('cprev').addEventListener('click', () => goTo(cur - 1));
+document.getElementById('cnext').addEventListener('click', () => goTo(cur + 1));
+let st; track.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => {
+  let best = 0, bd = 1e9;
+  slides.forEach((s, k) => { const d = Math.abs(posOf(s) - track.scrollLeft); if (d < bd) { bd = d; best = k; } });
+  if (best !== cur) { cur = best; mark(); }
+}, 70); }, { passive: true });
+// dica: a linha mexe sozinha e o carrossel mostra que tem mais
+const hint = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || reduce) return; hint.disconnect();
+  const c0 = slides[0].querySelector('.cmp'); const t0 = performance.now();
+  const s = t => { const k = Math.min(1, (t - t0) / 1600); c0._set(50 + 22 * Math.sin(k * Math.PI * 2)); if (k < 1) requestAnimationFrame(s); else { track.scrollBy({ left: 70, behavior: 'smooth' }); setTimeout(() => track.scrollTo({ left: posOf(slides[0]), behavior: 'smooth' }), 550); } };
+  requestAnimationFrame(s);
+}), { threshold: .5 });
+hint.observe(track);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Anamnese — Treinador Thailan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--black:#000;--panel:#0e0f10;--panel2:#151617;--graf:#3C3F40;--silver:#BFC3C7;--white:#fff;--muted:#8E9296;--err:#e48a7a;
+--metal:linear-gradient(100deg,#8e9296 0%,#f4f5f6 22%,#a9adb1 45%,#e6e8ea 62%,#8e9296 85%,#d8dbde 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--black);color:var(--white);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.metal{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+.app::before{content:"TT";position:absolute;right:-6%;bottom:-8%;transform:skewX(-12deg);font-family:Montserrat;font-weight:900;font-size:min(70vw,640px);line-height:.8;color:#111213;letter-spacing:-.06em;pointer-events:none;z-index:0}
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px);padding-top:max(16px,env(safe-area-inset-top))}
+.top img{height:38px;width:auto}
+.count{font-family:Montserrat;font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--muted)}
+.bar{position:relative;z-index:2;height:3px;background:#1a1b1c}
+.bar i{display:block;height:100%;width:0;background:var(--metal);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.stage{position:relative;z-index:1;flex:1;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;padding:24px clamp(16px,5vw,48px) 120px;overflow-y:auto;
+ opacity:0;transform:translateX(60px);pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide.left{transform:translateX(-60px)}
+.q{width:min(640px,100%);margin:auto}
+.eyebrow{font-family:Montserrat;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--silver)}
+h1,h2{font-family:Montserrat;font-weight:900;text-transform:uppercase;line-height:1.05;letter-spacing:-.01em}
+h1{font-size:clamp(34px,7vw,60px);margin:14px 0 18px}
+h2{font-size:clamp(24px,5vw,38px);margin:12px 0 10px}
+.hint{color:var(--silver);font-size:15px;line-height:1.55;margin-bottom:26px}
+.lead{color:var(--silver);font-size:17px;line-height:1.6;margin-bottom:30px}
+input[type=text],input[type=email],input[type=tel],input[type=number],textarea{width:100%;background:transparent;border:0;border-bottom:2px solid var(--graf);color:var(--white);font:500 clamp(20px,4vw,26px) Inter,sans-serif;padding:12px 2px;outline:none;transition:border-color .2s;border-radius:0}
+textarea{font-size:18px;min-height:120px;resize:vertical;border:2px solid var(--graf);padding:14px;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--white)}
+input::placeholder,textarea::placeholder{color:#55585a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:Montserrat;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--graf);color:var(--white);font:500 16px Inter,sans-serif;padding:16px 18px;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.opt:hover{border-color:var(--silver)}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--graf);font:700 12px Montserrat,sans-serif;color:var(--muted)}
+.opt.sel{background:var(--white);color:#000;border-color:var(--white)}
+.opt.sel .k{background:#000;color:#fff;border-color:#000}
+.opts.grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.opts.grid .opt{justify-content:center;font-weight:700;font-family:Montserrat}
+.opts.grid .opt .k{display:none}
+.err{color:var(--err);font-size:14px;margin-top:12px;min-height:20px}
+.consent{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--graf);padding:18px;cursor:pointer;font-size:14.5px;line-height:1.55;color:var(--silver)}
+.consent input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:#fff}
+.nav{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,40px);padding-bottom:max(16px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#000 60%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:Montserrat;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px;padding:17px 26px;background:var(--white);color:#000;border:0;cursor:pointer;transition:transform .2s,background .2s,opacity .2s;text-decoration:none}
+.btn:hover{background:var(--silver)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:18px;height:18px}
+.back{background:transparent;border:1px solid var(--graf);color:var(--white);width:52px;height:52px;display:grid;place-items:center;cursor:pointer}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
+.back[hidden]{visibility:hidden;display:grid}
+.enter{font-size:12px;color:var(--muted);margin-right:auto;margin-left:14px}
+@media(max-width:600px){.enter{display:none}.pair{grid-template-columns:1fr}}
+.wa{background:#25D366;color:#fff}
+.wa:hover{background:#1ebe5a}
+.done-list{list-style:none;display:grid;gap:14px;margin:6px 0 32px}
+.done-list li{display:flex;gap:14px;font-size:16px;line-height:1.5}
+.done-list b{flex:none;font-family:Montserrat;font-weight:900;color:var(--muted)}
+.note{border-left:3px solid var(--silver);padding:10px 16px;color:var(--silver);font-size:14.5px;line-height:1.55;margin-bottom:28px}
+.fallback{margin-top:18px;font-size:14px;color:var(--silver)}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){.slide{transition:opacity .2s}.slide,.slide.left{transform:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top"><img src="img/foto-389102c4.jpg" alt="Treinador Thailan"><span class="count" id="count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="stage" id="stage"></div>
+  <div class="nav" id="nav">
+    <button class="back" id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="enter" id="enterHint">ou pressione <b>Enter ↵</b></span>
+    <button class="btn" id="next">Continuar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+
+<script>
+var WHATS = '5511976243773';
+// Endereço que vai receber as anamneses (será ligado ao banco de dados do Thailan). Vazio = envio pelo WhatsApp.
+var SUBMIT_URL = '';
+var PARQ = [
+  'Algum médico já disse que você tem problema no coração',
+  'Sente dor no peito durante atividade física',
+  'Já teve tontura ou desmaio com frequência',
+  'Tem problema em ossos ou articulações que piora com exercício',
+  'Usa remédio para pressão alta ou para o coração',
+  'Está grávida ou teve bebê nos últimos 6 meses'
+];
+var steps = [
+  {type:'intro'},
+  {name:'nome', type:'text', eyebrow:'Sobre você', title:'Qual é o seu nome completo?', ph:'Digite seu nome', req:true},
+  {name:'email', type:'email', eyebrow:'Acesso ao app', title:'Qual e-mail vai usar no aplicativo?', hint:'É por esse e-mail que você vai receber o acesso ao seu treino. Confira se está certinho.', ph:'seuemail@exemplo.com', req:true},
+  {name:'whatsapp', type:'tel', eyebrow:'Contato semanal', title:'Qual é o seu WhatsApp?', hint:'É por aqui que o Thailan fala com você toda semana.', ph:'(11) 90000-0000', req:true},
+  {name:'idade', type:'number', eyebrow:'Sobre você', title:'Quantos anos você tem?', ph:'Ex.: 32', req:true},
+  {name:'sexo', type:'choice', eyebrow:'Sobre você', title:'Com qual sexo você se identifica?', opts:['Feminino','Masculino','Prefiro não informar']},
+  {type:'pair', names:['peso','altura'], labels:['Peso (kg)','Altura (cm)'], phs:['Ex.: 68','Ex.: 165'], eyebrow:'Medidas', title:'Qual é o seu peso e altura atuais?', hint:'Se não souber exatamente, coloque um valor aproximado.', req:true},
+  {name:'objetivo', type:'choice', eyebrow:'Objetivo', title:'Qual é o seu principal objetivo?', opts:['Emagrecer','Ganhar massa muscular','Definir o corpo','Ter mais condicionamento','Saúde e qualidade de vida']},
+  {name:'experiencia', type:'choice', eyebrow:'Experiência', title:'Como está sua relação com o treino hoje?', opts:['Nunca treinei','Estou parado(a) há mais de 6 meses','Treino há menos de 1 ano','Treino há mais de 1 ano']},
+  {name:'local', type:'choice', eyebrow:'Onde vai treinar', title:'Onde você vai fazer os treinos?', opts:['Academia','Academia do condomínio','Em casa, com alguns equipamentos','Em casa, sem equipamentos']},
+  {name:'dias_semana', type:'choice', grid:true, eyebrow:'Rotina', title:'Quantos dias por semana você consegue treinar?', opts:['2 dias','3 dias','4 dias','5 dias','6 dias']},
+  {name:'tempo_treino', type:'choice', grid:true, eyebrow:'Rotina', title:'Quanto tempo você tem por treino?', opts:['30 min','45 min','1 hora','Mais de 1 hora']},
+  {name:'saude_parq', type:'multi', eyebrow:'Saúde', title:'Alguma dessas situações se aplica a você?', hint:'Marque todas que se aplicam. Isso ajuda a montar um treino seguro para você.', opts:PARQ.concat(['Nenhuma dessas'])},
+  {name:'lesoes', type:'area', eyebrow:'Saúde', title:'Tem alguma lesão, dor ou cirurgia?', hint:'Conte onde e há quanto tempo. Se não tiver, é só continuar.', ph:'Ex.: dor no joelho direito ao agachar, cirurgia no ombro em 2022...'},
+  {name:'medicamentos', type:'area', eyebrow:'Saúde', title:'Usa algum medicamento ou tem alguma condição de saúde?', hint:'Ex.: hipertensão, diabetes, asma, hipotireoidismo. Se não, é só continuar.', ph:'Escreva aqui'},
+  {name:'preferencias', type:'area', eyebrow:'Preferências', title:'Tem exercícios que você ama ou que não gosta de jeito nenhum?', hint:'Opcional, mas ajuda o Thailan a montar um treino que você vai querer fazer.', ph:'Ex.: amo treino de perna, odeio esteira...'},
+  {name:'observacoes', type:'area', eyebrow:'Para finalizar', title:'Quer contar mais alguma coisa ao Thailan?', hint:'Sono, trabalho, alimentação, o que te motiva. Tudo ajuda.', ph:'Opcional'},
+  {name:'consentimento', type:'consent', eyebrow:'Confirmação', title:'Antes de enviar'},
+  {type:'done'}
+];
+var data = {}, cur = 0, sending = false;
+var stage = document.getElementById('stage'), nextBtn = document.getElementById('next'), backBtn = document.getElementById('back'), nav = document.getElementById('nav');
+var questions = steps.filter(function(s){return s.name || s.names}).length;
+
+function el(tag, cls, txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e;}
+
+function build(){
+  steps.forEach(function(s,i){
+    var sl = el('section','slide'); sl.dataset.i = i; var q = el('div','q'); sl.appendChild(q);
+    if(s.type==='intro'){
+      q.appendChild(el('span','eyebrow','Compra confirmada'));
+      var h=el('h1'); h.innerHTML='Vamos montar <span class="metal">o seu treino.</span>'; q.appendChild(h);
+      q.appendChild(el('p','lead','São algumas perguntas rápidas sobre você, sua rotina e sua saúde. Leva uns 4 minutos, e é com essas respostas que o Thailan monta o seu treino individualizado.'));
+    } else if(s.type==='done'){
+      q.id='doneBox';
+    } else {
+      q.appendChild(el('span','eyebrow',s.eyebrow));
+      q.appendChild(el('h2',null,s.title));
+      if(s.hint) q.appendChild(el('p','hint',s.hint)); else q.appendChild(el('div',null)).style.height='18px';
+      if(['text','email','tel','number'].indexOf(s.type)>-1){
+        var inp=el('input'); inp.type=s.type; inp.name=s.name; inp.placeholder=s.ph||'';
+        if(s.type==='email'){inp.autocomplete='email';inp.inputMode='email';}
+        if(s.type==='tel'){inp.autocomplete='tel';inp.inputMode='tel';}
+        if(s.type==='number'){inp.inputMode='numeric';inp.min='10';inp.max='100';}
+        if(s.name==='nome') inp.autocomplete='name';
+        inp.addEventListener('input',function(){data[s.name]=inp.value.trim();clearErr();});
+        q.appendChild(inp);
+      } else if(s.type==='pair'){
+        var p=el('div','pair');
+        s.names.forEach(function(n,k){var w=el('div'); w.appendChild(el('label',null,s.labels[k])); var inp=el('input'); inp.type='number'; inp.inputMode='decimal'; inp.name=n; inp.placeholder=s.phs[k]; inp.addEventListener('input',function(){data[n]=inp.value.trim();clearErr();}); w.appendChild(inp); p.appendChild(w);});
+        q.appendChild(p);
+      } else if(s.type==='area'){
+        var ta=el('textarea'); ta.name=s.name; ta.placeholder=s.ph||''; ta.addEventListener('input',function(){data[s.name]=ta.value.trim();}); q.appendChild(ta);
+      } else if(s.type==='choice' || s.type==='multi'){
+        var box=el('div','opts'+(s.grid?' grid':''));
+        s.opts.forEach(function(o,k){
+          var b=el('button','opt'); b.type='button'; var kk=el('span','k',String.fromCharCode(65+k)); b.appendChild(kk); b.appendChild(el('span',null,o));
+          b.addEventListener('click',function(){
+            clearErr();
+            if(s.type==='choice'){
+              box.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')}); b.classList.add('sel'); data[s.name]=o;
+              setTimeout(function(){ if(steps[cur]===s) go(1); },320);
+            } else {
+              var none = o==='Nenhuma dessas', arr = data[s.name] ? data[s.name].slice() : [];
+              if(none){ arr = b.classList.contains('sel') ? [] : [o]; }
+              else { arr = arr.filter(function(x){return x!=='Nenhuma dessas'}); var at=arr.indexOf(o); if(at>-1) arr.splice(at,1); else arr.push(o); }
+              data[s.name]=arr;
+              box.querySelectorAll('.opt').forEach(function(x){ x.classList.toggle('sel', arr.indexOf(x.lastChild.textContent)>-1); });
+            }
+          });
+          box.appendChild(b);
+        });
+        q.appendChild(box);
+      } else if(s.type==='consent'){
+        var lb=el('label','consent'); var cb=el('input'); cb.type='checkbox';
+        cb.addEventListener('change',function(){data.consentimento=cb.checked?'Sim':'';clearErr();});
+        lb.appendChild(cb); lb.appendChild(el('span',null,'Declaro que as informações são verdadeiras e autorizo o Treinador Thailan (Ricardo Thailan, CREF 198394-G/SP) a usá-las apenas para montar e acompanhar o meu treino. Elas não serão compartilhadas com terceiros.'));
+        q.appendChild(lb);
+      }
+      q.appendChild(el('p','err'));
+    }
+    stage.appendChild(sl);
+  });
+}
+
+function slides(){return stage.querySelectorAll('.slide');}
+function clearErr(){var e=slides()[cur].querySelector('.err'); if(e) e.textContent='';}
+function err(msg){var e=slides()[cur].querySelector('.err'); if(e) e.textContent=msg; var f=slides()[cur].querySelector('input,textarea'); if(f) f.focus();}
+
+function valid(){
+  var s=steps[cur];
+  if(s.type==='text' && s.req && (!data[s.name] || data[s.name].length<3)){err('Escreva seu nome completo para continuar.');return false;}
+  if(s.type==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email||'')){err('Confira o e-mail. Ele precisa estar certinho para você receber o acesso.');return false;}
+  if(s.type==='tel' && (data.whatsapp||'').replace(/\D/g,'').length<10){err('Coloque o número com DDD.');return false;}
+  if(s.type==='number'){var n=+data[s.name]; if(!n||n<10||n>100){err('Coloque uma idade válida.');return false;}}
+  if(s.type==='pair' && (!data.peso || !data.altura)){err('Preencha peso e altura para continuar.');return false;}
+  if(s.type==='choice' && !data[s.name]){err('Escolha uma opção para continuar.');return false;}
+  if(s.type==='multi' && !(data[s.name]&&data[s.name].length)){err('Marque ao menos uma opção. Se nenhuma se aplica, marque "Nenhuma dessas".');return false;}
+  if(s.type==='consent' && !data.consentimento){err('Marque a confirmação para enviar.');return false;}
+  return true;
+}
+
+function show(n, dir){
+  var all=slides();
+  all.forEach(function(sl,i){ sl.classList.remove('on','left'); if(i<n) sl.classList.add('left'); });
+  all[n].classList.add('on'); cur=n; all[n].scrollTop=0;
+  var s=steps[n], qi=steps.slice(0,n+1).filter(function(x){return x.name||x.names}).length;
+  document.getElementById('count').textContent = (s.name||s.names) ? (qi+' / '+questions) : '';
+  document.getElementById('bar').style.width = (s.type==='done'?100:Math.round((qi-(s.name||s.names?1:0))/questions*100))+'%';
+  backBtn.hidden = (n===0 || s.type==='done');
+  nav.classList.toggle('hide', s.type==='done');
+  var isChoice = s.type==='choice';
+  nextBtn.firstChild.textContent = s.type==='intro' ? 'Começar ' : (s.type==='consent' ? 'Enviar respostas ' : (isChoice?'Continuar ':'Continuar '));
+  document.getElementById('enterHint').style.visibility = (s.type==='area'||isChoice||s.type==='multi'||s.type==='consent'||s.type==='intro')?'hidden':'visible';
+  var f=all[n].querySelector('input:not([type=checkbox]),textarea');
+  if(f && window.innerWidth>600) setTimeout(function(){f.focus({preventScroll:true})},450);
+}
+
+function go(d){
+  if(sending) return;
+  if(d>0){ if(!valid()) return; if(steps[cur].type==='consent'){ submit(); return; } }
+  var n=Math.max(0,Math.min(steps.length-1,cur+d)); show(n,d);
+}
+
+function summary(){
+  var lines=['Oi, Thailan! Acabei de contratar a consultoria online. Seguem as respostas da minha anamnese:','','*Anamnese — Consultoria online*'];
+  var labels={nome:'Nome',email:'E-mail do app',whatsapp:'WhatsApp',idade:'Idade',sexo:'Sexo',peso:'Peso (kg)',altura:'Altura (cm)',objetivo:'Objetivo',experiencia:'Experiência',local:'Local de treino',dias_semana:'Dias por semana',tempo_treino:'Tempo por treino',saude_parq:'Saúde',lesoes:'Lesões/dores',medicamentos:'Medicamentos/condições',preferencias:'Preferências',observacoes:'Observações'};
+  Object.keys(labels).forEach(function(k){ var v=data[k]; if(Array.isArray(v)) v=v.join('; '); if(v) lines.push(labels[k]+': '+v); });
+  return lines.join('\n');
+}
+
+function submit(){
+  sending=true; nextBtn.disabled=true; nextBtn.firstChild.textContent='Enviando... ';
+  var payload={'form-name':'anamnese'};
+  Object.keys(data).forEach(function(k){ payload[k]=Array.isArray(data[k])?data[k].join('; '):data[k]; });
+  if(!SUBMIT_URL){ finish(false); return; }
+  fetch(SUBMIT_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); finish(true); })
+    .catch(function(){ finish(false); });
+}
+
+function finish(ok){
+  sending=false; nextBtn.disabled=false;
+  var box=document.getElementById('doneBox'); box.innerHTML='';
+  box.appendChild(el('span','eyebrow','Respostas recebidas'));
+  var first=(data.nome||'').split(' ')[0];
+  var h=el('h1'); h.innerHTML='Obrigado'+(first?', '+first.replace(/[<>&"]/g,''):'')+'! <span class="metal">Agora é com o Thailan.</span>'; box.appendChild(h);
+  var ul=el('ul','done-list');
+  [['01','O Thailan analisa suas respostas e monta o seu treino individualizado.'],
+   ['02','Em até 3 dias úteis, o acesso ao aplicativo chega no e-mail '+(data.email||'cadastrado')+'.'],
+   ['03','Toda semana, ele fala com você pelo WhatsApp para saber como foram os treinos.']
+  ].forEach(function(x){var li=el('li'); li.appendChild(el('b',null,x[0])); li.appendChild(el('span',null,x[1])); ul.appendChild(li);});
+  box.appendChild(ul);
+  var flagged=(data.saude_parq||[]).filter(function(x){return x!=='Nenhuma dessas'}).length;
+  if(flagged) box.appendChild(el('p','note','Como você marcou alguma condição de saúde, o Thailan pode pedir uma liberação médica antes de começar. É para a sua segurança.'));
+  var msg = ok ? 'Oi, Thailan! Sou '+(data.nome||'')+', acabei de contratar a consultoria online e já respondi a anamnese. Estou no aguardo do meu treino!' : summary();
+  var a=el('a','btn wa'); a.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg); a.target='_blank'; a.rel='noopener';
+  a.innerHTML='<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.4L3 29l7-1.8c1.8 1 3.9 1.5 6 1.5 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.2 9.9 10 5.2 16 5.2s10.8 4.7 10.8 10.6S22 26.4 16 26.4z"/></svg>';
+  a.appendChild(document.createTextNode(ok?' Falar com o Thailan':' Enviar minhas respostas'));
+  box.appendChild(a);
+  if(!ok) box.appendChild(el('p','fallback','Último passo: toque no botão acima para enviar suas respostas ao Thailan pelo WhatsApp. A mensagem já vai pronta.'));
+  show(steps.length-1,1);
+}
+
+nextBtn.addEventListener('click',function(){go(1)});
+backBtn.addEventListener('click',function(){go(-1)});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter' && !e.shiftKey && steps[cur].type!=='area' && steps[cur].type!=='done'){ e.preventDefault(); go(1); }
+});
+var sx=null; stage.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',function(e){ if(sx==null) return; var dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>70 && steps[cur].type!=='done'){ if(dx>0) go(-1); else go(1); } },{passive:true});
+build(); show(0,1);
+</script>
+</body>
+</html>
