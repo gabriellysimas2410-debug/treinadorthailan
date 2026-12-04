@@ -111,20 +111,21 @@ hr{border:0;border-top:1px solid var(--line)}
 
   <main>
     <div class="top">
-      <div><span class="kicker">CONSULTORIA ONLINE</span><h1 id="title" style="font-size:30px;margin-top:4px">Visão geral</h1></div>
+      <div><span class="kicker" id="kick">CONSULTORIA ONLINE</span><h1 id="title" style="font-size:30px;margin-top:4px">Visão geral</h1></div>
       <button class="btn ghost" id="newBtn">+ Novo aluno</button>
     </div>
 
     <section id="tab-geral">
+      <p id="resumo" style="font-size:17px;line-height:1.5;color:var(--silver);margin:0 0 18px;max-width:720px"></p>
       <div class="kpis">
-        <div class="kpi"><span>Alunos ativos</span><strong id="kAtivos">—</strong><small class="s" style="color:var(--muted)">em acompanhamento ou com treino entregue</small></div>
-        <div class="kpi"><span>Aguardando anamnese</span><strong id="kAnam">—</strong><small style="color:var(--muted)">compraram e ainda não responderam</small></div>
-        <div class="kpi"><span>Treinos para montar</span><strong id="kMontar">—</strong><small style="color:var(--muted)">prazo de 3 dias úteis</small></div>
-        <div class="kpi"><span>Vencem em 7 dias</span><strong id="kVence">—</strong><small style="color:var(--muted)">hora de oferecer a renovação</small></div>
+        <div class="kpi"><span>Seus alunos ativos</span><strong id="kAtivos">—</strong><small class="s" style="color:var(--muted)">em acompanhamento ou com treino entregue</small></div>
+        <div class="kpi"><span>Aguardando anamnese</span><strong id="kAnam">—</strong><small style="color:var(--muted)">já compraram e ainda não responderam</small></div>
+        <div class="kpi"><span>Treinos para montar</span><strong id="kMontar">—</strong><small style="color:var(--muted)">você tem até 3 dias úteis</small></div>
+        <div class="kpi"><span>Vencem em 7 dias</span><strong id="kVence">—</strong><small style="color:var(--muted)">boa hora para oferecer a renovação</small></div>
       </div>
       <div class="box" style="margin-top:16px">
-        <h2>Próximas ações</h2>
-        <p class="sub">Montada a partir do status de cada aluno. Toque para abrir.</p>
+        <h2>O que você precisa fazer</h2>
+        <p class="sub">Organizei por prioridade a partir do status de cada aluno. Toque para abrir a ficha.</p>
         <div id="tasks"></div>
       </div>
     </section>
@@ -232,8 +233,26 @@ function alerta(a) { return anam[a.id] && anam[a.id].alerta_saude ? ' <span clas
 const ativos = () => alunos.filter(a => a.status !== 'encerrado');
 const paraRenovar = () => ativos().filter(a => { const d = diasAte(a.vence_em); return d !== null && d <= 14; }).sort((x, y) => diasAte(x.vence_em) - diasAte(y.vence_em));
 
+
+const NOMES = { 'ricardothailanss@outlook.com': 'Thailan', 'contatogsimas@hotmail.com': 'Gabrielly' };
+let NOME = '';
+function setTitulo(tab, label) {
+  if (tab === 'geral') { $('kick').textContent = 'CONSULTORIA ONLINE'; $('title').textContent = NOME ? 'Olá, ' + NOME + '.' : 'Olá!'; }
+  else { $('kick').textContent = 'CONSULTORIA ONLINE'; $('title').textContent = { alunos: 'Seus alunos', renov: 'Suas renovações' }[tab] || label; }
+}
+function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+function resumo(cnt) {
+  const vendidas = alunos.filter(a => a.plano).length, montar = cnt('montar_treino'), anamn = cnt('aguardando_anamnese'), ativos = cnt('treino_entregue') + cnt('em_acompanhamento');
+  let t = 'Você tem ' + plural(vendidas, 'consultoria comprada', 'consultorias compradas') + ' e ' + plural(ativos, 'aluno ativo', 'alunos ativos') + '.';
+  if (montar) t += ' ' + (montar === 1 ? 'Tem 1 treino esperando por você' : 'Tem ' + montar + ' treinos esperando por você') + ' para montar.';
+  if (anamn) t += ' ' + plural(anamn, 'aluno ainda não respondeu', 'alunos ainda não responderam') + ' a anamnese.';
+  if (!montar && !anamn) t += ' Nenhum treino pendente agora.';
+  $('resumo').textContent = t;
+}
+
 function render() {
   const cnt = s => alunos.filter(a => a.status === s).length;
+  resumo(cnt);
   $('kAtivos').textContent = cnt('treino_entregue') + cnt('em_acompanhamento');
   $('kAnam').textContent = cnt('aguardando_anamnese');
   $('kMontar').textContent = cnt('montar_treino');
@@ -242,10 +261,10 @@ function render() {
   $('badgeRenov').textContent = paraRenovar().length;
 
   const tasks = [];
-  alunos.filter(a => a.status === 'montar_treino').forEach(a => tasks.push([a, 'Montar o treino de ' + primeiro(a.nome) + ' e cadastrar no Avaliação PRO', 'Anamnese recebida em ' + fmt(anam[a.id]?.criado_em) + (anam[a.id]?.alerta_saude ? ' · atenção à saúde' : '')]));
-  alunos.filter(a => a.status === 'aguardando_anamnese').forEach(a => tasks.push([a, 'Lembrar ' + primeiro(a.nome) + ' de responder a anamnese', 'Comprou em ' + fmt(a.comprado_em)]));
-  paraRenovar().slice(0, 5).forEach(a => { const d = diasAte(a.vence_em); tasks.push([a, 'Oferecer renovação para ' + primeiro(a.nome), d < 0 ? 'Venceu há ' + (-d) + ' dia(s)' : 'Vence em ' + d + ' dia(s)']); });
-  $('tasks').innerHTML = tasks.length ? tasks.map(([a, t, s], i) => '<button class="row" data-open="' + esc(a.id) + '"><span><span class="n">' + esc(t) + '</span><br><span class="s">' + esc(s) + '</span></span><span class="s">Abrir →</span></button>').join('') : '<p class="empty">Tudo em dia. Nenhuma ação pendente.</p>';
+  alunos.filter(a => a.status === 'montar_treino').forEach(a => tasks.push([a, 'Monte o treino de ' + primeiro(a.nome) + ' e cadastre no Avaliação PRO', 'Anamnese recebida em ' + fmt(anam[a.id]?.criado_em) + (anam[a.id]?.alerta_saude ? ' · atenção à saúde' : '')]));
+  alunos.filter(a => a.status === 'aguardando_anamnese').forEach(a => tasks.push([a, 'Lembre ' + primeiro(a.nome) + ' de responder a anamnese', 'Comprou em ' + fmt(a.comprado_em)]));
+  paraRenovar().slice(0, 5).forEach(a => { const d = diasAte(a.vence_em); tasks.push([a, 'Ofereça a renovação para ' + primeiro(a.nome), d < 0 ? 'Venceu há ' + (-d) + ' dia(s)' : 'Vence em ' + d + ' dia(s)']); });
+  $('tasks').innerHTML = tasks.length ? tasks.map(([a, t, s], i) => '<button class="row" data-open="' + esc(a.id) + '"><span><span class="n">' + esc(t) + '</span><br><span class="s">' + esc(s) + '</span></span><span class="s">Abrir →</span></button>').join('') : '<p class="empty">Tudo em dia por aqui. Nenhuma pendência agora.</p>';
 
   let lst = alunos;
   if (filtro === 'ativos') lst = ativos();
@@ -261,7 +280,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-open
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-current', x === t ? 'true' : 'false'));
   ['geral', 'alunos', 'renov'].forEach(k => $('tab-' + k).classList.toggle('hide', k !== t.dataset.tab));
-  $('title').textContent = t.textContent.replace(/\d+$/, '').trim();
+  setTitulo(t.dataset.tab, t.textContent.replace(/\d+$/, '').trim());
 });
 document.querySelectorAll('#filters .chip').forEach(c => c.onclick = () => { filtro = c.dataset.f; document.querySelectorAll('#filters .chip').forEach(x => x.setAttribute('aria-pressed', x === c ? 'true' : 'false')); render(); });
 $('search').oninput = e => { busca = e.target.value.trim().toLowerCase(); render(); };
@@ -316,7 +335,9 @@ async function start() {
   const { data: ok } = await SB.rpc('is_admin');
   if (!ok) { await SB.auth.signOut(); $('login').classList.remove('hide'); $('loginMsg').textContent = 'Este e-mail não tem acesso ao painel.'; return; }
   $('login').classList.add('hide'); $('app').classList.remove('hide');
+  NOME = NOMES[(session.user.email || '').toLowerCase()] || '';
   $('whoName').textContent = session.user.email;
+  setTitulo('geral');
   try { await carregar(); } catch (err) { alert('Erro ao carregar: ' + err.message); }
 }
 start();
