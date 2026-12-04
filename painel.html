@@ -223,6 +223,7 @@ async function carregar() {
     SB.from('anamneses').select('*').order('criado_em', { ascending: false })
   ]);
   if (a.error) throw a.error;
+  if (n.error) throw n.error;
   alunos = a.data || []; anam = {};
   (n.data || []).forEach(r => { if (r.aluno_id && !anam[r.aluno_id]) anam[r.aluno_id] = r; });
   render();
@@ -300,6 +301,10 @@ function abrir(id) {
   $('sheet').innerHTML =
     '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><span class="kicker">' + (id ? 'FICHA DO ALUNO' : 'NOVO ALUNO') + '</span><h2 id="dTitle" style="font-size:22px;margin-top:4px">' + esc(a.nome || 'Cadastrar aluno') + '</h2></div><button class="x" id="dClose" aria-label="Fechar">✕</button></div>' +
     (r && r.alerta_saude ? '<p class="note">Atenção na saúde: ' + esc(r.saude_parq) + '. Avalie pedir liberação médica.</p>' : '') +
+    (r ? '<h3 style="font-size:15px;margin-top:6px">Respostas da anamnese · ' + esc(fmt(r.criado_em)) + '</h3><div class="fields">' + campos.map(([k, v]) => '<div><span>' + k + '</span>' + esc(v || '—') + '</div>').join('') + '</div>' +
+      [['Lesões ou dores', r.lesoes], ['Medicamentos ou condições', r.medicamentos], ['Preferências', r.preferencias], ['Observações do aluno', r.observacoes]].map(([k, v]) => '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--muted)">' + k + '</span>' + esc(v || '—') + '</div>').join('')
+      + '<hr>' : (id ? '<p class="s" style="color:var(--muted)">A anamnese ainda não foi respondida.</p><hr>' : '')) +
+    '<h3 style="font-size:15px">' + (id ? 'Dados do aluno' : '') + '</h3>' +
     '<form id="fAluno" style="display:flex;flex-direction:column;gap:12px">' +
     '<label>Nome<input name="nome" required value="' + esc(a.nome) + '"></label>' +
     '<div class="grid2"><label>E-mail (acesso ao app)<input name="email" type="email" required value="' + esc(a.email) + '"></label><label>WhatsApp<input name="whatsapp" inputmode="tel" value="' + esc(a.whatsapp) + '"></label></div>' +
@@ -307,10 +312,7 @@ function abrir(id) {
     '<div class="grid2"><label>Status<select name="status">' + opts(STATUS, a.status) + '</select></label><label>Vencimento<input disabled value="' + esc(fmt(a.vence_em)) + '"></label></div>' +
     '<label>Observações<textarea name="observacoes">' + esc(a.observacoes) + '</textarea></label>' +
     '<p class="msg" id="fMsg" role="status"></p>' +
-    '<div class="actions"><button class="btn" type="submit">Salvar</button>' + (a.whatsapp ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(a.whatsapp, 'Oi, ' + primeiro(a.nome) + '! Aqui é o Thailan.')) + '">WhatsApp</a>' : '') + '</div></form>' +
-    (r ? '<hr><h3 style="font-size:15px">Anamnese · ' + esc(fmt(r.criado_em)) + '</h3><div class="fields">' + campos.map(([k, v]) => '<div><span>' + k + '</span>' + esc(v || '—') + '</div>').join('') + '</div>' +
-      [['Lesões ou dores', r.lesoes], ['Medicamentos ou condições', r.medicamentos], ['Preferências', r.preferencias], ['Observações do aluno', r.observacoes]].map(([k, v]) => '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--muted)">' + k + '</span>' + esc(v || '—') + '</div>').join('')
-      : (id ? '<hr><p class="s" style="color:var(--muted)">A anamnese ainda não foi respondida.</p>' : ''));
+    '<div class="actions"><button class="btn" type="submit">Salvar</button>' + (a.whatsapp ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(a.whatsapp, 'Oi, ' + primeiro(a.nome) + '! Aqui é o Thailan.')) + '">WhatsApp</a>' : '') + '</div></form>';
   drawer.classList.remove('hide');
   $('dClose').onclick = fechar;
   $('fAluno').onsubmit = async e => {
