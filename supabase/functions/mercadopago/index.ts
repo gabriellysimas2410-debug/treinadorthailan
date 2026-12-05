@@ -56,14 +56,23 @@ async function sincronizar(id: string): Promise<{ status: string; pedido?: strin
 
   const pedido = `mp_${pg.id}`;
   const sb = db();
+  const bruto = Number(pg.transaction_amount ?? PLANOS[plano].valor);
+  const taxa = (pg.fee_details ?? []).filter((f: any) => f.fee_payer !== "payer").reduce((t: number, f: any) => t + Number(f.amount || 0), 0);
+  const net = Number(pg.transaction_details?.net_received_amount ?? 0);
+  const liquido = net > 0 ? net : +(bruto - taxa).toFixed(2);
   const { data: ja } = await sb.from("alunos").select("id").eq("pedido_externo", pedido).maybeSingle();
-  if (ja) return { status: "approved", pedido };
+  if (ja) {
+    await sb.from("alunos").update({ valor_taxa: +(bruto - liquido).toFixed(2), valor_liquido: liquido }).eq("id", ja.id);
+    return { status: "approved", pedido };
+  }
 
   const email = String(pg.payer?.email ?? "").trim().toLowerCase() || null;
   const nome = [pg.payer?.first_name, pg.payer?.last_name].filter(Boolean).join(" ").trim() || "Aluno (Mercado Pago)";
   const venda = {
     plano,
-    valor: pg.transaction_amount ?? PLANOS[plano].valor,
+    valor: bruto,
+    valor_taxa: +(bruto - liquido).toFixed(2),
+    valor_liquido: liquido,
     forma_pagamento: FORMAS[pg.payment_type_id] ?? pg.payment_type_id,
     comprado_em: (pg.date_approved ?? new Date().toISOString()).slice(0, 10),
     pedido_externo: pedido,

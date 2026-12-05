@@ -130,12 +130,12 @@ hr{border:0;border-top:1px solid var(--line)}
       </div>
       <div class="box" style="margin-top:16px">
         <h2>Seu faturamento</h2>
-        <p class="sub">Soma dos valores das consultorias vendidas, pela data da compra. É o valor bruto, antes das taxas do Mercado Pago.</p>
+        <p class="sub">Pela data da compra. <strong style="color:#fff">Bruto</strong> é o valor que o aluno pagou, <strong style="color:#fff">taxas</strong> são o que a plataforma de pagamento cobra e <strong style="color:#fff">líquido</strong> é o que entra na sua conta.</p>
         <div class="kpis">
-          <div class="kpi"><span>Neste mês</span><strong id="fMes">—</strong><small style="color:var(--muted)" id="fMesQ"></small></div>
-          <div class="kpi"><span>Mês passado</span><strong id="fAnt">—</strong><small style="color:var(--muted)" id="fAntQ"></small></div>
-          <div class="kpi"><span>Total desde o início</span><strong id="fTot">—</strong><small style="color:var(--muted)" id="fTotQ"></small></div>
-          <div class="kpi"><span>Ticket médio</span><strong id="fTicket">—</strong><small style="color:var(--muted)">valor médio por venda</small></div>
+          <div class="kpi"><span>Neste mês</span><strong id="fMes">—</strong><small style="color:var(--muted);line-height:1.6" id="fMesQ"></small></div>
+          <div class="kpi"><span>Mês passado</span><strong id="fAnt">—</strong><small style="color:var(--muted);line-height:1.6" id="fAntQ"></small></div>
+          <div class="kpi"><span>Total desde o início</span><strong id="fTot">—</strong><small style="color:var(--muted);line-height:1.6" id="fTotQ"></small></div>
+          <div class="kpi"><span>Ticket médio</span><strong id="fTicket">—</strong><small style="color:var(--muted);line-height:1.6" id="fTicketQ">valor médio por venda</small></div>
         </div>
         <div id="fPlanos" class="s" style="margin-top:14px;color:var(--silver);line-height:1.7"></div>
       </div>
@@ -269,17 +269,25 @@ function resumo(cnt) {
 
 
 function faturamento() {
-  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: Number.isInteger(+v.toFixed(2)) ? 0 : 2, maximumFractionDigits: 2 });
   const vendas = alunos.filter(a => a.plano && Number(a.valor) > 0);
   const hoje = new Date(), ym = d => d.getFullYear() * 12 + d.getMonth();
-  const mesDe = a => { const d = a.comprado_em || a.criado_em; if (!d) return null; const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return ym(x); };
-  const soma = l => l.reduce((t, a) => t + Number(a.valor || 0), 0);
+  const mesDe = a => { const d = a.comprado_em || a.criado_em; if (!d) return null; return ym(new Date(String(d).slice(0, 10) + 'T12:00:00')); };
+  const bruto = a => Number(a.valor || 0);
+  const taxa = a => a.valor_taxa != null ? Number(a.valor_taxa) : (a.valor_liquido != null ? bruto(a) - Number(a.valor_liquido) : 0);
+  const soma = (l, f) => l.reduce((t, a) => t + f(a), 0);
   const qtd = n => n === 1 ? '1 venda' : n + ' vendas';
   const mes = vendas.filter(a => mesDe(a) === ym(hoje)), ant = vendas.filter(a => mesDe(a) === ym(hoje) - 1);
-  [['fMes', mes], ['fAnt', ant], ['fTot', vendas]].forEach(([id, l]) => { $(id).textContent = brl(soma(l)); $(id).classList.add('money'); $(id + 'Q').textContent = qtd(l.length); });
-  $('fTicket').textContent = vendas.length ? brl(soma(vendas) / vendas.length) : brl(0); $('fTicket').classList.add('money');
-  const por = ['mensal', 'trimestral', 'semestral'].map(p => { const l = vendas.filter(a => a.plano === p); return l.length ? (p[0].toUpperCase() + p.slice(1)) + ': ' + qtd(l.length) + ' · ' + brl(soma(l)) : ''; }).filter(Boolean);
-  $('fPlanos').textContent = por.length ? 'Por plano — ' + por.join('   |   ') : 'Assim que entrarem as primeiras vendas, o faturamento aparece aqui.';
+  [['fMes', mes], ['fAnt', ant], ['fTot', vendas]].forEach(([id, l]) => {
+    const b = soma(l, bruto), t = soma(l, taxa);
+    $(id).textContent = brl(b); $(id).classList.add('money');
+    $(id + 'Q').innerHTML = 'Taxas: −' + brl(t) + '<br><span style="color:#fff;font-weight:600">Líquido: ' + brl(b - t) + '</span><br>' + qtd(l.length);
+  });
+  const n = vendas.length || 1, tb = soma(vendas, bruto), tt = soma(vendas, taxa);
+  $('fTicket').textContent = brl(vendas.length ? tb / n : 0); $('fTicket').classList.add('money');
+  $('fTicketQ').innerHTML = 'valor médio por venda<br>líquido médio: ' + brl(vendas.length ? (tb - tt) / n : 0) + (tb ? '<br>taxa média: ' + (tt / tb * 100).toFixed(1).replace('.', ',') + '%' : '');
+  const por = ['mensal', 'trimestral', 'semestral'].map(p => { const l = vendas.filter(a => a.plano === p); return l.length ? (p[0].toUpperCase() + p.slice(1)) + ': ' + qtd(l.length) + ' · ' + brl(soma(l, bruto)) + ' bruto · ' + brl(soma(l, bruto) - soma(l, taxa)) + ' líquido' : ''; }).filter(Boolean);
+  $('fPlanos').innerHTML = por.length ? por.join('<br>') : 'Assim que entrarem as primeiras vendas, o faturamento aparece aqui.';
 }
 
 function render() {
@@ -342,16 +350,24 @@ function abrir(id) {
     '<div class="grid2"><label>E-mail (acesso ao app)<input name="email" type="email" required value="' + esc(a.email) + '"></label><label>WhatsApp<input name="whatsapp" inputmode="tel" value="' + esc(a.whatsapp) + '"></label></div>' +
     '<div class="grid2"><label>Plano<select name="plano">' + opts(PLANOS, a.plano) + '</select></label><label>Data da compra<input name="comprado_em" type="date" value="' + esc((a.comprado_em || '').slice(0, 10)) + '"></label></div>' +
     '<div class="grid2"><label>Status<select name="status">' + opts(STATUS, a.status) + '</select></label><label>Vencimento<input disabled value="' + esc(fmt(a.vence_em)) + '"></label></div>' +
+    '<div class="grid2"><label>Valor pago (R$)<input name="valor" inputmode="decimal" placeholder="' + (VALORES[a.plano] || '') + '" value="' + esc(a.valor != null ? String(a.valor).replace('.', ',') : '') + '"></label><label>Taxa da plataforma (R$)<input name="valor_taxa" inputmode="decimal" placeholder="0" value="' + esc(a.valor_taxa != null ? String(a.valor_taxa).replace('.', ',') : '') + '"></label></div>' +
+    '<p class="s" style="color:var(--muted);margin:-4px 0 0">Valor líquido (o que entra na conta): <strong style="color:#fff" id="fLiq"></strong>' + (a.origem === 'mercadopago' ? ' · preenchido automaticamente pelo Mercado Pago' : '') + '</p>' +
     '<label>Observações<textarea name="observacoes">' + esc(a.observacoes) + '</textarea></label>' +
     '<p class="msg" id="fMsg" role="status"></p>' +
     '<div class="actions"><button class="btn" type="submit">Salvar</button>' + (a.whatsapp ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(a.whatsapp, 'Oi, ' + primeiro(a.nome) + '! Aqui é o Thailan.')) + '">WhatsApp</a>' : '') + '</div></form>';
   drawer.classList.remove('hide');
   $('dClose').onclick = fechar;
+  const num = v => { v = String(v ?? '').trim().replace(/[^\d,.-]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); return v === '' || isNaN(+v) ? null : +(+v).toFixed(2); };
+  const liq = () => { const fm = $('fAluno'); const v = num(fm.valor.value) ?? VALORES[fm.plano.value] ?? 0, t = num(fm.valor_taxa.value) ?? 0; $('fLiq').textContent = (v - t).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+  ['valor', 'valor_taxa', 'plano'].forEach(n => $('fAluno')[n].addEventListener('input', liq)); liq();
   $('fAluno').onsubmit = async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     const row = { nome: f.nome.trim(), email: f.email.trim().toLowerCase(), whatsapp: f.whatsapp.trim() || null, plano: f.plano, status: f.status, observacoes: f.observacoes || null, comprado_em: f.comprado_em ? f.comprado_em + 'T12:00:00-03:00' : null };
-    if (!id) { row.valor = VALORES[f.plano]; row.origem = 'manual'; }
+    row.valor = num(f.valor) ?? (f.plano ? VALORES[f.plano] : null);
+    row.valor_taxa = num(f.valor_taxa) ?? 0;
+    row.valor_liquido = row.valor != null ? +(row.valor - row.valor_taxa).toFixed(2) : null;
+    if (!id) row.origem = 'manual';
     if (id && (row.plano !== a.plano || (a.comprado_em || '').slice(0, 10) !== f.comprado_em)) row.vence_em = null;
     const q = id ? SB.from('alunos').update(row).eq('id', id) : SB.from('alunos').insert(row);
     const { error } = await q;
