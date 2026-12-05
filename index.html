@@ -424,13 +424,25 @@ footer img{height:36px;width:auto}
 
 <script>
 {
-// LINKS DO CHECKOUT: cole aqui o link de pagamento de cada plano (Kiwify etc.)
-const CHECKOUT = { mensal: '', trimestral: '', semestral: '' };
+// CHECKOUT: Mercado Pago (criado na hora pelo servidor). Se falhar, cai no WhatsApp.
+const CHECKOUT_FN = 'https://cxvwoniufsxqmyvgmviv.supabase.co/functions/v1/mercadopago';
 const planName = { mensal: 'mensal (4 semanas)', trimestral: 'trimestral (12 semanas)', semestral: 'semestral (24 semanas)' };
 document.querySelectorAll('.js-checkout').forEach(a => {
   const pl = a.dataset.plan; if (!pl) return;
-  a.href = CHECKOUT[pl] || ('https://wa.me/5511976243773?text=' + encodeURIComponent('Oi, Thailan! Vi o seu site e quero contratar o plano ' + planName[pl] + ' da consultoria online.'));
-  a.target = '_blank'; a.rel = 'noopener';
+  const zap = 'https://wa.me/5511976243773?text=' + encodeURIComponent('Oi, Thailan! Vi o seu site e quero contratar o plano ' + planName[pl] + ' da consultoria online.');
+  a.href = zap; a.rel = 'noopener';
+  a.addEventListener('click', async e => {
+    e.preventDefault();
+    if (a.dataset.busy) return; a.dataset.busy = '1';
+    const label = a.firstChild.textContent; a.firstChild.textContent = 'Abrindo pagamento... ';
+    try {
+      const r = await fetch(CHECKOUT_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'checkout', plano: pl }) });
+      const d = await r.json();
+      if (r.ok && d.url) { location.href = d.url; return; }
+      throw new Error();
+    } catch (_) { location.href = zap; return; }
+    a.firstChild.textContent = label; delete a.dataset.busy;
+  });
 });
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
