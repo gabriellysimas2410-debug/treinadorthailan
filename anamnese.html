@@ -243,12 +243,22 @@ function semCompra(){
   var msg='Oi, Thailan! Tentei abrir a anamnese com o e-mail '+(data.email||'')+', mas não encontrei minha compra. Pode me ajudar?';
   errHTML('Não encontrei uma compra com esse e-mail. Confira se digitou o mesmo e-mail usado no pagamento ou <a href="https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">fale comigo no WhatsApp</a>.');
 }
+// Voltou do Mercado Pago? A URL traz o número do pagamento.
+var QS=new URLSearchParams(location.search), PAG=(QS.get('payment_id')||QS.get('collection_id')||'').replace(/\D/g,''), PEDIDO='';
+var CONFIRMA = PAG ? fetch(SUPABASE_URL+'/functions/v1/mercadopago',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'confirmar',payment_id:PAG})})
+    .then(function(r){return r.json();}).then(function(r){ if(r && r.pedido) PEDIDO=r.pedido; return r; }).catch(function(){return null;}) : Promise.resolve(null);
 function checkGate(){
   sending=true; nextBtn.disabled=true; nextBtn.firstChild.textContent='Verificando... ';
-  rpc('anamnese_liberada',{p_email:data.email})
+  CONFIRMA.then(function(c){
+    if(PAG && !PEDIDO && c && (c.status==='pending'||c.status==='in_process')) throw {pendente:true};
+    return rpc('anamnese_liberada',{p_email:data.email,p_pedido:PEDIDO||null});
+  })
     .then(function(r){ sending=false; nextBtn.disabled=false;
       if(r && r.liberada){ show(cur+1,1); } else { show(cur,0); semCompra(); } })
-    .catch(function(){ sending=false; nextBtn.disabled=false; show(cur,0); err('Não consegui verificar agora. Tente de novo em instantes.'); });
+    .catch(function(e){ sending=false; nextBtn.disabled=false; show(cur,0);
+      if(e && e.pendente){ CONFIRMA=fetch(SUPABASE_URL+'/functions/v1/mercadopago',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'confirmar',payment_id:PAG})}).then(function(r){return r.json();}).then(function(r){ if(r&&r.pedido) PEDIDO=r.pedido; return r; }).catch(function(){return null;});
+        err('Seu pagamento ainda está sendo confirmado. Se pagou no Pix, aguarde alguns segundos e toque em "Liberar acesso" de novo.'); return; }
+      err('Não consegui verificar agora. Tente de novo em instantes.'); });
 }
 
 function submit(){
@@ -263,7 +273,7 @@ function submit(){
     preferencias:data.preferencias||null, observacoes:data.observacoes||null, consentimento:data.consentimento==='Sim'
   };
   if(!SUPABASE_URL){ finish(false); return; }
-  rpc('enviar_anamnese',{d:row})
+  (PEDIDO && (row.pedido=PEDIDO), rpc('enviar_anamnese',{d:row}))
     .then(function(r){ if(r!=='ok') throw new Error(r); finish(true); })
     .catch(function(){ finish(false); });
 }
