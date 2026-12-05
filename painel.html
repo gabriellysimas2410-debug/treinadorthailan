@@ -49,6 +49,7 @@ main{flex:999 1 560px;padding:28px clamp(16px,3vw,40px) 60px;display:flex;flex-d
 .kpi{background:var(--panel);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:4px}
 .kpi span{font-size:13px;color:var(--silver)}
 .kpi strong{font-family:Montserrat;font-weight:900;font-size:36px;line-height:1}
+.kpi strong.money{font-size:26px}
 .box{background:var(--panel);border:1px solid var(--line);padding:20px}
 .box h2{font-size:16px;margin-bottom:4px}
 .box p.sub{font-size:13px;color:var(--muted);margin-bottom:12px}
@@ -126,6 +127,17 @@ hr{border:0;border-top:1px solid var(--line)}
         <div class="kpi"><span>Aguardando anamnese</span><strong id="kAnam">—</strong><small style="color:var(--muted)">já compraram e ainda não responderam</small></div>
         <div class="kpi"><span>Treinos para montar</span><strong id="kMontar">—</strong><small style="color:var(--muted)">você tem até 3 dias úteis</small></div>
         <div class="kpi"><span>Vencem em 7 dias</span><strong id="kVence">—</strong><small style="color:var(--muted)">boa hora para oferecer a renovação</small></div>
+      </div>
+      <div class="box" style="margin-top:16px">
+        <h2>Seu faturamento</h2>
+        <p class="sub">Soma dos valores das consultorias vendidas, pela data da compra. É o valor bruto, antes das taxas do Mercado Pago.</p>
+        <div class="kpis">
+          <div class="kpi"><span>Neste mês</span><strong id="fMes">—</strong><small style="color:var(--muted)" id="fMesQ"></small></div>
+          <div class="kpi"><span>Mês passado</span><strong id="fAnt">—</strong><small style="color:var(--muted)" id="fAntQ"></small></div>
+          <div class="kpi"><span>Total desde o início</span><strong id="fTot">—</strong><small style="color:var(--muted)" id="fTotQ"></small></div>
+          <div class="kpi"><span>Ticket médio</span><strong id="fTicket">—</strong><small style="color:var(--muted)">valor médio por venda</small></div>
+        </div>
+        <div id="fPlanos" class="s" style="margin-top:14px;color:var(--silver);line-height:1.7"></div>
       </div>
       <div class="box" style="margin-top:16px">
         <h2>O que você precisa fazer</h2>
@@ -255,12 +267,28 @@ function resumo(cnt) {
   $('resumo').textContent = t;
 }
 
+
+function faturamento() {
+  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const vendas = alunos.filter(a => a.plano && Number(a.valor) > 0);
+  const hoje = new Date(), ym = d => d.getFullYear() * 12 + d.getMonth();
+  const mesDe = a => { const d = a.comprado_em || a.criado_em; if (!d) return null; const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return ym(x); };
+  const soma = l => l.reduce((t, a) => t + Number(a.valor || 0), 0);
+  const qtd = n => n === 1 ? '1 venda' : n + ' vendas';
+  const mes = vendas.filter(a => mesDe(a) === ym(hoje)), ant = vendas.filter(a => mesDe(a) === ym(hoje) - 1);
+  [['fMes', mes], ['fAnt', ant], ['fTot', vendas]].forEach(([id, l]) => { $(id).textContent = brl(soma(l)); $(id).classList.add('money'); $(id + 'Q').textContent = qtd(l.length); });
+  $('fTicket').textContent = vendas.length ? brl(soma(vendas) / vendas.length) : brl(0); $('fTicket').classList.add('money');
+  const por = ['mensal', 'trimestral', 'semestral'].map(p => { const l = vendas.filter(a => a.plano === p); return l.length ? (p[0].toUpperCase() + p.slice(1)) + ': ' + qtd(l.length) + ' · ' + brl(soma(l)) : ''; }).filter(Boolean);
+  $('fPlanos').textContent = por.length ? 'Por plano — ' + por.join('   |   ') : 'Assim que entrarem as primeiras vendas, o faturamento aparece aqui.';
+}
+
 function render() {
   const cnt = s => alunos.filter(a => a.status === s).length;
   resumo(cnt);
   $('kAtivos').textContent = cnt('treino_entregue') + cnt('em_acompanhamento');
   $('kAnam').textContent = cnt('aguardando_anamnese');
   $('kMontar').textContent = cnt('montar_treino');
+  faturamento();
   $('kVence').textContent = ativos().filter(a => { const d = diasAte(a.vence_em); return d !== null && d >= 0 && d <= 7; }).length;
   $('badgeAlunos').textContent = cnt('aguardando_anamnese') + cnt('montar_treino');
   $('badgeRenov').textContent = paraRenovar().length;
