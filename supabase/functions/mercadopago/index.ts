@@ -19,7 +19,7 @@ const cors = {
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const token = () => Deno.env.get("MP_ACCESS_TOKEN") ?? "";
+const token = () => Deno.env.get("MP_ACCESS_TOKEN") ?? Deno.env.get("MP_ACESS_TOKEN") ?? "";
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 async function criarCheckout(plano: string) {
